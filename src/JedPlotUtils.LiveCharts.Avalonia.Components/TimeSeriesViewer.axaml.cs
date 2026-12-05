@@ -21,6 +21,7 @@ using ReactiveUI.Primitives.Disposables;
 using ReactiveUI.Primitives.Extensions;
 using ReactiveUI.Primitives.Signals;
 using AV = Avalonia;
+using Orientation = Avalonia.Layout.Orientation;
 using SelectionMode = JedPlotUtils.Models.SelectionMode;
 
 namespace JedPlotUtils.LiveCharts.Avalonia.Components;
@@ -75,13 +76,13 @@ public partial class TimeSeriesViewer : ReactiveUserControl<TimeSeriesViewerView
         set => SetValue(RestrictedProperty, value);
     }
 
-    public static readonly AV.StyledProperty<JedPlotUtils.Models.DisplayMode> DisplayModeProperty =
-        AV.AvaloniaProperty.Register<TimeSeriesViewer, JedPlotUtils.Models.DisplayMode>(
+    public static readonly AV.StyledProperty<DisplayMode> DisplayModeProperty =
+        AV.AvaloniaProperty.Register<TimeSeriesViewer, DisplayMode>(
             nameof(DisplayMode),
-            defaultValue: JedPlotUtils.Models.DisplayMode.BothHorizontal
+            defaultValue: DisplayMode.BothHorizontal
         );
 
-    public JedPlotUtils.Models.DisplayMode DisplayMode
+    public DisplayMode DisplayMode
     {
         get => GetValue(DisplayModeProperty);
         set => SetValue(DisplayModeProperty, value);
@@ -350,6 +351,7 @@ public partial class TimeSeriesViewer : ReactiveUserControl<TimeSeriesViewerView
             .CopyToClipboardInteraction.RegisterHandler(async ctx =>
             {
                 var clipboard = TopLevel.GetTopLevel(view)?.Clipboard;
+                var series = ctx.Input;
 
                 if (clipboard is not null)
                 {
@@ -357,19 +359,21 @@ public partial class TimeSeriesViewer : ReactiveUserControl<TimeSeriesViewerView
                     dataTransfer.Add(
                         DataTransferItem.Create(
                             DataFormat.CreateBytesApplicationFormat("jedplot.timeseries"),
-                            viewModel.SelectedSeries.ToBytes()
+                            series.ToBytes()
                         )
                     );
 
-                    await clipboard.SetDataAsync(dataTransfer);
+                    dataTransfer.Add(DataTransferItem.CreateText(series.ToCsv()));
 
-                    var xmlss = viewModel.SelectedSeries.ToXmlSpreadSheet();
+                    var xmlss = series.ToXmlSpreadSheet();
                     dataTransfer.Add(
                         DataTransferItem.Create(
                             DataFormat.CreateStringPlatformFormat("application/vnd.ms-excel"),
                             xmlss
                         )
                     );
+
+                    await clipboard.SetDataAsync(dataTransfer);
                 }
 
                 ctx.SetOutput(RxVoid.Default);
@@ -614,10 +618,13 @@ public partial class TimeSeriesViewer : ReactiveUserControl<TimeSeriesViewerView
                         var dragData = new DataTransfer();
 
                         string filePath;
+                        var series = !viewModel.SelectedSeries.IsEmpty
+                            ? viewModel.SelectedSeries
+                            : viewModel.SeriesCache.Values.ToSeq();
 
                         if ((args.KeyModifiers & KeyModifiers.Control) != 0)
                         {
-                            var csv = viewModel.SelectedSeries.ToCsv(
+                            var csv = series.ToCsv(
                                 separator: "\t",
                                 formatProvider: CultureInfo.CurrentCulture
                             );
@@ -627,14 +634,11 @@ public partial class TimeSeriesViewer : ReactiveUserControl<TimeSeriesViewerView
                                 Path.GetTempPath(),
                                 $"{Guid.CreateVersion7():N}.xlsx"
                             );
-                            await File.WriteAllBytesAsync(
-                                filePath,
-                                viewModel.SelectedSeries.ToExcelBytes()
-                            );
+                            await File.WriteAllBytesAsync(filePath, series.ToExcelBytes());
                         }
                         else
                         {
-                            var csv = viewModel.SelectedSeries.ToCsv();
+                            var csv = series.ToCsv();
                             dragData.Add(DataTransferItem.CreateText(csv));
 
                             filePath = Path.Combine(
@@ -655,7 +659,7 @@ public partial class TimeSeriesViewer : ReactiveUserControl<TimeSeriesViewerView
                         dragData.Add(
                             DataTransferItem.Create(
                                 DataFormat.CreateBytesApplicationFormat("jedplot.timeseries"),
-                                viewModel.SelectedSeries.ToBytes()
+                                series.ToBytes()
                             )
                         );
 
@@ -792,8 +796,8 @@ public partial class TimeSeriesViewer : ReactiveUserControl<TimeSeriesViewerView
                 Grid.SetColumn(splitter, 0);
                 Grid.SetRow(splitter, 1);
 
-                splitter.VerticalAlignment = AV.Layout.VerticalAlignment.Center;
-                splitter.HorizontalAlignment = AV.Layout.HorizontalAlignment.Stretch;
+                splitter.VerticalAlignment = VerticalAlignment.Center;
+                splitter.HorizontalAlignment = HorizontalAlignment.Stretch;
 
                 splitter.ResizeBehavior = GridResizeBehavior.PreviousAndNext;
                 splitter.ResizeDirection = GridResizeDirection.Rows;

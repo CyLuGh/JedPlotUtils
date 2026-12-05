@@ -468,11 +468,13 @@ public abstract partial class TimeSeriesViewerViewModelBase : BaseViewModel
     private RxCommand CreateCommandCopyToClipboardCommand()
     {
         CopyToClipboardInteraction.RegisterHandler(ctx => ctx.SetOutput(RxVoid.Default));
-        var canExecute = this.WhenAnyValue(x => x.SelectedSeries)
-            .Select(sel => !sel.IsEmpty)
+        var canExecute = this.WhenAnyValue(x => x.SeriesCache, h => !h.IsEmpty)
             .ObserveOn(RxSchedulers.MainThreadScheduler);
         var cmd = ReactiveCommand.CreateFromTask(
-            () => CopyToClipboardInteraction.Handle(SelectedSeries),
+            () =>
+                CopyToClipboardInteraction.Handle(
+                    !SelectedSeries.IsEmpty ? SelectedSeries : SeriesCache.Values.ToSeq()
+                ),
             canExecute
         );
         cmd.ThrownExceptions.Subscribe(ex => this.Log().Error("Failed to copy to clipboard", ex));
@@ -732,8 +734,9 @@ public abstract partial class TimeSeriesViewerViewModelBase : BaseViewModel
 
         this.WhenAnyValue(x => x.DateFormatter)
             .Select(o =>
-                o.Match(Signal.Return, () =>
-                    Signal.Return<Func<DateOnly, string>>(d => d.ToString("yyyy-MM"))
+                o.Match(
+                    Signal.Return,
+                    () => Signal.Return<Func<DateOnly, string>>(d => d.ToString("yyyy-MM"))
                 )
             )
             .SwitchTo()
@@ -1020,10 +1023,13 @@ public abstract partial class TimeSeriesViewerViewModelBase : BaseViewModel
 
     private IEnumerable<(string description, Action<ResultSet> action)> BuildStaticContext()
     {
-        yield return new("Settings", _ =>
-        {
-            Signal.Return(Configuration).InvokeCommand(ShowSettingsCommand);
-        });
+        yield return new(
+            "Settings",
+            _ =>
+            {
+                Signal.Return(Configuration).InvokeCommand(ShowSettingsCommand);
+            }
+        );
     }
 
     private IEnumerable<(
