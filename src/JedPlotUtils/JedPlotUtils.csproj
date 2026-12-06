@@ -1,6 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <InternalsVisibleTo Include="JedPlotUtils.LiveCharts.Avalonia.Components" />
+    <InternalsVisibleTo Include="JedPlotUtils.ScottPlot.Avalonia.Components" />
   </ItemGroup>
 
   <ItemGroup>

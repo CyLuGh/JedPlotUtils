@@ -1,8 +1,8 @@
 ﻿using System;
 using Avalonia;
-using JedPlotUtils.LiveCharts.Avalonia.Components;
 using JedPlotUtils.LiveCharts.ViewModels;
 using ReactiveUI.Avalonia;
+using Splat;
 
 namespace LC_AvaloniaApplication
 {
@@ -27,7 +27,15 @@ namespace LC_AvaloniaApplication
                 .LogToTrace()
                 .UseReactiveUI(rx =>
                 {
-                    rx.RegisterView<TimeSeriesViewer, TimeSeriesViewerViewModel>();
+                    rx.RegisterView<
+                        JedPlotUtils.LiveCharts.Avalonia.Components.TimeSeriesViewer,
+                        JedPlotUtils.LiveCharts.ViewModels.TimeSeriesViewerViewModel
+                    >();
+
+                    rx.RegisterView<
+                        JedPlotUtils.ScottPlot.Avalonia.Components.TimeSeriesViewer,
+                        JedPlotUtils.ScottPlot.ViewModels.TimeSeriesViewerViewModel
+                    >();
                 });
     }
 }

@@ -3,7 +3,7 @@ using Avalonia.Data;
 using Avalonia.Data.Converters;
 using JedPlotUtils.Models;
 
-namespace JedPlotUtils.LiveCharts.Avalonia.Components.Converters;
+namespace JedPlotUtils.Avalonia.Components.Converters;
 
 public class DisplayModeVisibilityConverter : IValueConverter
 {
@@ -17,7 +17,7 @@ public class DisplayModeVisibilityConverter : IValueConverter
             "Chart" => GetChartVisibility(displayMode),
             "Grid" => GetGridVisibility(displayMode),
             "Splitter" => GetSplitterVisibility(displayMode),
-            _ => false
+            _ => false,
         };
 
         return res;
@@ -37,7 +37,7 @@ public class DisplayModeVisibilityConverter : IValueConverter
             DisplayMode.Chart => true,
             DisplayMode.BothHorizontal => true,
             DisplayMode.BothVertical => true,
-            _ => false
+            _ => false,
         };
 
     private static bool GetGridVisibility(DisplayMode displayMode) =>
@@ -47,7 +47,7 @@ public class DisplayModeVisibilityConverter : IValueConverter
             DisplayMode.Chart => false,
             DisplayMode.BothHorizontal => true,
             DisplayMode.BothVertical => true,
-            _ => false
+            _ => false,
         };
 
     private static bool GetSplitterVisibility(DisplayMode displayMode) =>
@@ -57,6 +57,6 @@ public class DisplayModeVisibilityConverter : IValueConverter
             DisplayMode.Chart => false,
             DisplayMode.BothHorizontal => true,
             DisplayMode.BothVertical => true,
-            _ => false
+            _ => false,
         };
 }

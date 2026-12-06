@@ -20,6 +20,7 @@
   </Folder>
   <Folder Name="/ScottPlot/">
     <Project Path="JedPlotUtils.ScottPlot.Avalonia.Components/JedPlotUtils.ScottPlot.Avalonia.Components.csproj" />
+    <Project Path="JedPlotUtils.ScottPlot/JedPlotUtils.ScottPlot.csproj" />
   </Folder>
   <Project Path="JedPlotUtils.Avalonia.Components/JedPlotUtils.Avalonia.Components.csproj" />
   <Project Path="JedPlotUtils.Tests/JedPlotUtils.Tests.csproj" />

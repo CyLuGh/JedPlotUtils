@@ -260,8 +260,9 @@ public partial class TimeSeriesViewerViewModel
         {
             this.WhenAnyValue(x => x.DateFormatter)
                 .Select(o =>
-                    o.Match(Signal.Return, () =>
-                        Signal.Return<Func<DateOnly, string>>(d => d.ToString("yyyy-MM"))
+                    o.Match(
+                        Signal.Return,
+                        () => Signal.Return<Func<DateOnly, string>>(d => d.ToString("yyyy-MM"))
                     )
                 )
                 .SwitchTo()

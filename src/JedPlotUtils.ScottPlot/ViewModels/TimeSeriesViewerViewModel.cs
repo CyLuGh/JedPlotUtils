@@ -1,3 +1,3 @@
-namespace JedPlotUtils.ScottPlot.Avalonia.Components.ViewModels;
+namespace JedPlotUtils.ScottPlot.ViewModels;
 
 public class TimeSeriesViewerViewModel : JedPlotUtils.ViewModels.TimeSeriesViewerViewModelBase { }

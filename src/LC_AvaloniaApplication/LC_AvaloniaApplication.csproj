@@ -19,5 +19,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\JedPlotUtils.LiveCharts.Avalonia.Components\JedPlotUtils.LiveCharts.Avalonia.Components.csproj" />
+    <ProjectReference Include="..\JedPlotUtils.ScottPlot.Avalonia.Components\JedPlotUtils.ScottPlot.Avalonia.Components.csproj" />
   </ItemGroup>
 </Project>

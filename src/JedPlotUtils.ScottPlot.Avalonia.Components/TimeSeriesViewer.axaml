@@ -2,11 +2,11 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:viewModels="clr-namespace:JedPlotUtils.ScottPlot.Avalonia.Components.ViewModels"
-             xmlns:converters="clr-namespace:JedPlotUtils.LiveCharts.Avalonia.Components.Converters;assembly=JedPlotUtils.LiveCharts.Avalonia.Components"
              xmlns:hgrid="using:HierarchyGrid.Avalonia"
              xmlns:scottplot="clr-namespace:ScottPlot.Avalonia;assembly=ScottPlot.Avalonia"
              xmlns:models="clr-namespace:JedPlotUtils.Models;assembly=JedPlotUtils"
+             xmlns:converters="clr-namespace:JedPlotUtils.Avalonia.Components.Converters;assembly=JedPlotUtils.Avalonia.Components"
+             xmlns:viewModels="clr-namespace:JedPlotUtils.ScottPlot.ViewModels;assembly=JedPlotUtils.ScottPlot"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="JedPlotUtils.ScottPlot.Avalonia.Components.TimeSeriesViewer"
              x:DataType="viewModels:TimeSeriesViewerViewModel">
@@ -265,7 +265,7 @@
         RowSpacing="3"
         x:Name="GridMainDisplay"
       >
-        <scottplot:AvaPlot />
+        <scottplot:AvaPlot x:Name="Chart" />
         <!-- <lvc:CartesianChart -->
         <!--   DrawMarginFrame="{Binding Palette, Converter={StaticResource ColorConverter}}" -->
         <!--   FindingStrategy="CompareAll" -->

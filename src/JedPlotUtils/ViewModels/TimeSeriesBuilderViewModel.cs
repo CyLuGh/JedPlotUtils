@@ -15,8 +15,8 @@ public partial class TimeSeriesBuilderViewModel : BaseViewModel
     private readonly TaskCompletionSource<Option<TimeSeriesBuildOptions>> _result = new();
     public Task<Option<TimeSeriesBuildOptions>> Result => _result.Task;
 
-    public Frequency[] Frequencies => Enum.GetValues<Frequency>();
-    public AggregationType[] AggregationTypes => Enum.GetValues<AggregationType>();
+    public static Frequency[] Frequencies => Enum.GetValues<Frequency>();
+    public static AggregationType[] AggregationTypes => Enum.GetValues<AggregationType>();
 
     [Reactive]
     public partial Frequency TargetFrequency { get; set; } = Frequency.Yearly;

@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using JedPlotUtils.LiveCharts.ViewModels;
-using JedPlotUtils.Models;
+﻿using JedPlotUtils.Models;
 using JedPlotUtils.Palette;
 using JedPlotUtils.ViewModels;
 using ReactiveUI;
@@ -30,7 +27,11 @@ public partial class DemoViewModel : BaseViewModel
     [Reactive]
     public partial DisplayMode DisplayMode { get; set; }
 
-    public TimeSeriesViewerViewModel TimeSeriesViewModel { get; }
+    [Reactive]
+    public partial string Renderer { get; set; } = Renderers[0];
+
+    public JedPlotUtils.LiveCharts.ViewModels.TimeSeriesViewerViewModel LiveChartsTimeSeriesViewModel { get; }
+    public JedPlotUtils.ScottPlot.ViewModels.TimeSeriesViewerViewModel ScottPlotTimeSeriesViewModel { get; }
     private readonly Random _random;
 
     public RxCommand AddSeries { get; }
@@ -40,33 +41,41 @@ public partial class DemoViewModel : BaseViewModel
     public RxCommand AddChartWindow { get; }
     public RxInteraction AddChartWindowInteraction { get; } = new(RxSchedulers.MainThreadScheduler);
 
+    public static string[] Renderers { get; } = ["LiveCharts", "ScottPlot"];
+
     public DemoViewModel()
     {
-        TimeSeriesViewModel = new TimeSeriesViewerViewModel();
+        LiveChartsTimeSeriesViewModel = new();
+        ScottPlotTimeSeriesViewModel = new();
         _random = new Random(0);
 
-        AddSeries = ReactiveCommand.Create(() =>
-            TimeSeriesViewModel.Add(
-                GenerateTimeSeriesInfo("A", new DateOnly(2000, 1, 1), 24, d => d.AddMonths(3))
-            )
-        );
-        AddSeriesWithAuxiliaryData = ReactiveCommand.Create(() =>
-            TimeSeriesViewModel.Add(
-                GenerateTimeSeriesInfoWithAuxiliaryData("A", new DateOnly(2000, 1, 1), 24, d =>
-                    d.AddMonths(1)
+        AddSeries = ReactiveCommand.Create(
+            () =>
+                LiveChartsTimeSeriesViewModel.Add(
+                    GenerateTimeSeriesInfo("A", new DateOnly(2000, 1, 1), 24, d => d.AddMonths(3))
                 )
-            )
+        );
+        AddSeriesWithAuxiliaryData = ReactiveCommand.Create(
+            () =>
+                LiveChartsTimeSeriesViewModel.Add(
+                    GenerateTimeSeriesInfoWithAuxiliaryData(
+                        "A",
+                        new DateOnly(2000, 1, 1),
+                        24,
+                        d => d.AddMonths(1)
+                    )
+                )
         );
         ClearSeries = ReactiveCommand.Create(() =>
         {
             Signal
                 .Return(RxVoid.Default)
-                .InvokeCommand(TimeSeriesViewModel, x => x.ClearSeriesCommand);
+                .InvokeCommand(LiveChartsTimeSeriesViewModel, x => x.ClearSeriesCommand);
         });
 
         AddChartWindowInteraction.RegisterHandler(ctx => ctx.SetOutput(RxVoid.Default));
-        AddChartWindow = ReactiveCommand.CreateFromTask(() =>
-            AddChartWindowInteraction.Handle(RxVoid.Default)
+        AddChartWindow = ReactiveCommand.CreateFromTask(
+            () => AddChartWindowInteraction.Handle(RxVoid.Default)
         );
     }
 

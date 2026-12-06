@@ -391,6 +391,12 @@ public abstract partial class TimeSeriesViewerViewModelBase : BaseViewModel
                 .ToProperty(this, x => x.IsWorking, scheduler: RxSchedulers.MainThreadScheduler)
                 .DisposeWith(disposables);
         });
+
+        Activator.Deactivated.Subscribe(_ =>
+        {
+            IsInitialized = false;
+            HasFirstRender = false;
+        });
     }
 
     private ReactiveCommand<

@@ -13,9 +13,10 @@
   xmlns:models="clr-namespace:JedPlotUtils.Models;assembly=JedPlotUtils"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:viewModels="clr-namespace:JedPlotUtils.LiveCharts.ViewModels;assembly=JedPlotUtils.LiveCharts"
-  xmlns:components="clr-namespace:JedPlotUtils.LiveCharts.Avalonia.Components">
+  xmlns:components="clr-namespace:JedPlotUtils.LiveCharts.Avalonia.Components"
+  xmlns:commons="clr-namespace:JedPlotUtils.Avalonia.Components.Converters;assembly=JedPlotUtils.Avalonia.Components">
   <UserControl.Resources>
-    <converters:DisplayModeVisibilityConverter x:Key="DisplayModeVisibilityConverter" />
+    <commons:DisplayModeVisibilityConverter x:Key="DisplayModeVisibilityConverter" />
     <converters:ColorConverter x:Key="ColorConverter" />
     <converters:LegendConverter x:Key="LegendConverter" />
 

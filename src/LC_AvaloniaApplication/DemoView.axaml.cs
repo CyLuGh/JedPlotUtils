@@ -32,7 +32,7 @@ public partial class DemoView : ReactiveUserControl<DemoViewModel>
         MultipleDisposable disposables
     )
     {
-        //view.TimeSeriesViewer.ViewModel = viewModel.TimeSeriesViewModel;
+        //view.TimeSeriesViewer.ViewModel = viewModel.LiveChartsTimeSeriesViewModel;
 
         viewModel
             .AddChartWindowInteraction.RegisterHandler(ctx =>
@@ -42,7 +42,7 @@ public partial class DemoView : ReactiveUserControl<DemoViewModel>
                 {
                     var chartWindow = new Window()
                     {
-                        Content = new TimeSeriesViewer() { ViewModel = new() }
+                        Content = new TimeSeriesViewer() { ViewModel = new() },
                     };
                     chartWindow.Show(window);
                 }
