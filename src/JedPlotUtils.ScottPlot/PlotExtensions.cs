@@ -274,4 +274,51 @@ public static class PlotExtensions
                 return Option<DateOnly>.None;
         }
     }
+    
+    public static (double X, double Y) FindPlotCenter(this Plot plot) =>
+    (
+        plot.Axes.Bottom.Min + ((plot.Axes.Bottom.Max - plot.Axes.Bottom.Min) / 2),
+        plot.Axes.Left.Min + ((plot.Axes.Left.Max - plot.Axes.Left.Min) / 2)
+    );
+    
+    public static void AlignHighlightText(
+        this Text highlightText,
+        Coordinates mouseLocation,
+        double midX,
+        double midY,
+        float offset
+    )
+    {
+        if (mouseLocation.Y <= midY)
+        {
+            highlightText.Alignment = Alignment.LowerLeft;
+            highlightText.OffsetY = -offset;
+
+            if (mouseLocation.X <= midX)
+            {
+                highlightText.OffsetX = offset;
+            }
+            else
+            {
+                highlightText.OffsetX = -offset;
+                highlightText.LabelAlignment = Alignment.LowerRight;
+            }
+        }
+        else
+        {
+            highlightText.LabelAlignment = Alignment.UpperLeft;
+            highlightText.OffsetX = offset;
+            highlightText.OffsetY = offset;
+
+            if (mouseLocation.X <= midX)
+            {
+                highlightText.OffsetX = offset;
+            }
+            else
+            {
+                highlightText.OffsetX = -offset;
+                highlightText.LabelAlignment = Alignment.UpperRight;
+            }
+        }
+    }
 }

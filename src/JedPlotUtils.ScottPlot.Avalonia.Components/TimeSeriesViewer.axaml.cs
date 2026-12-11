@@ -10,17 +10,21 @@ using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Disposables;
 using ReactiveUI.Primitives.Extensions;
 using ReactiveUI.Primitives.ObservableEvents;
-using ReactiveUI.Primitives.Signals;
 using ScottPlot;
 using ScottPlot.Avalonia;
 using ScottPlot.Interactivity.UserActionResponses;
+using ScottPlot.Plottables;
 using AV = Avalonia;
 using SelectionMode = JedPlotUtils.Models.SelectionMode;
+using Signal = ReactiveUI.Primitives.Signals.Signal;
 
 namespace JedPlotUtils.ScottPlot.Avalonia.Components;
 
 public partial class TimeSeriesViewer : ATimeSeriesViewer<TimeSeriesViewerViewModel>
 {
+    private Marker? _highlightMarker;
+    private Text? _highlightText;
+
     public static readonly AV.StyledProperty<double> RowHeaderWidthProperty =
         AV.AvaloniaProperty.Register<TimeSeriesViewer, double>(
             nameof(RowHeaderWidth),
@@ -197,6 +201,8 @@ public partial class TimeSeriesViewer : ATimeSeriesViewer<TimeSeriesViewerViewMo
                 );
 #endif
                 var chartSeries = view.Chart.Plot.DrawSeries(series, palette, selection);
+                view._highlightText = null;
+                view._highlightMarker = null;
                 view.Chart.Refresh();
                 ctx.SetOutput(chartSeries);
             })
@@ -342,83 +348,42 @@ public partial class TimeSeriesViewer : ATimeSeriesViewer<TimeSeriesViewerViewMo
                 viewModel.HoveredPoint = from i in id from p in period select (i, p);
             })
             .DisposeWith(disposables);
-        // Signal
-        //     .FromEvent<
-        //         ChartPointHoverHandler,
-        //         (
-        //             IChartView chart,
-        //             IEnumerable<ChartPoint>? newItems,
-        //             IEnumerable<ChartPoint>? oldItems
-        //         )
-        //     >(
-        //         handler => (chart, newItems, oldItems) => handler((chart, newItems, oldItems)),
-        //         h => view.CartesianChart.HoveredPointsChanged += h,
-        //         h => view.CartesianChart.HoveredPointsChanged -= h
-        //     )
-        //     .Throttle(TimeSpan.FromMilliseconds(20))
-        //     .Subscribe(x =>
-        //     {
-        //         var (_, newItems, _) = x;
-        //         var nItems = newItems?.ToSeq() ?? Seq<ChartPoint>.Empty;
-        //         if (!nItems.IsEmpty)
-        //         {
-        //             var point = nItems[0];
-        //             if (
-        //                 point.Context is
-        //                 { DataSource: DateTimePoint dtp, Series.Tag: Identifier identifier }
-        //             )
-        //             {
-        //                 viewModel.HoveredPoint = (identifier, DateOnly.FromDateTime(dtp.DateTime));
-        //             }
-        //             else
-        //             {
-        //                 viewModel.HoveredPoint = Option<(Identifier, DateOnly)>.None;
-        //             }
-        //         }
-        //         else
-        //         {
-        //             viewModel.HoveredPoint = Option<(Identifier, DateOnly)>.None;
-        //         }
-        //     })
-        //     .DisposeWith(disposables);
-        //
-        // viewModel
-        //     .HighlightChartPointInteraction.RegisterHandler(ctx =>
-        //     {
-        //         ctx.Input.IfSome(t =>
-        //         {
-        //             var (identifier, period) = t;
-        //             var dateTime = period.ToDateTime(TimeOnly.MinValue);
-        //
-        //             var chartPoints = (
-        //                 from s in view.CartesianChart.Series.Find(s =>
-        //                     s.Tag?.Equals(identifier) == true
-        //                 )
-        //                 from pt in s.Fetch(view.CartesianChart.CoreChart)
-        //                     .Where(p =>
-        //                         p.Context.DataSource is DateTimePoint op && op.DateTime == dateTime
-        //                     )
-        //                 select pt
-        //             ).ToSeq();
-        //
-        //             /* Don't show tooltip when hovering any empty cell */
-        //             if (!chartPoints.IsEmpty && !chartPoints[0].IsEmpty)
-        //                 view.CartesianChart.Tooltip?.Show(
-        //                     chartPoints,
-        //                     view.CartesianChart.CoreChart
-        //                 );
-        //             else
-        //                 view.CartesianChart.Tooltip?.Hide(view.CartesianChart.CoreChart);
-        //         });
-        //
-        //         ctx.Input.IfNone(() =>
-        //         {
-        //             view.CartesianChart.Tooltip?.Hide(view.CartesianChart.CoreChart);
-        //         });
-        //
-        //         ctx.SetOutput(RxVoid.Default);
-        //     })
-        //     .DisposeWith(disposables);
+
+        viewModel
+            .HighlightChartPointInteraction.RegisterHandler(ctx =>
+            {
+                ctx.Input.IfSome(t =>
+                {
+                    var (identifier, period) = t;
+
+                    var x = period.ToOADate();
+                    var y = viewModel
+                        .SeriesCache.Find(identifier)
+                        .Bind(tsi => tsi.Data.Find(period))
+                        .Match(v => v, () => double.NaN);
+                    var mid = view.Chart.Plot.FindPlotCenter();
+
+                    view._highlightMarker ??= view.Chart.Plot.Add.Marker(0, 0);
+
+                    view._highlightText ??= view.Chart.Plot.Add.Text("", 0, 0);
+
+                    view._highlightText.LabelText = y.ToString();
+                    view._highlightText.AlignHighlightText(new Coordinates(x, y), mid.X, mid.Y, 7f);
+                    view._highlightText.IsVisible = true;
+                    view._highlightText.LabelFontSize = 14f;
+                    view._highlightText.Location = new(x, y);
+                });
+
+                ctx.Input.IfNone(() =>
+                {
+                    view._highlightMarker?.IsVisible = false;
+                    view._highlightText?.IsVisible = false;
+                });
+
+                view.Chart.Refresh();
+                ctx.SetOutput(RxVoid.Default);
+            })
+            .DisposeWith(disposables);
     }
 
     private void HandleDragDrop(
