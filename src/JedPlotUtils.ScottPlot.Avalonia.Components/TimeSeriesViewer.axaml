@@ -1,16 +1,20 @@
-<UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:hgrid="using:HierarchyGrid.Avalonia"
-             xmlns:scottplot="clr-namespace:ScottPlot.Avalonia;assembly=ScottPlot.Avalonia"
-             xmlns:models="clr-namespace:JedPlotUtils.Models;assembly=JedPlotUtils"
-             xmlns:converters="clr-namespace:JedPlotUtils.Avalonia.Components.Converters;assembly=JedPlotUtils.Avalonia.Components"
-             xmlns:viewModels="clr-namespace:JedPlotUtils.ScottPlot.ViewModels;assembly=JedPlotUtils.ScottPlot"
-             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
-             x:Class="JedPlotUtils.ScottPlot.Avalonia.Components.TimeSeriesViewer"
-             x:DataType="viewModels:TimeSeriesViewerViewModel">
-    <UserControl.Resources>
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:hgrid="using:HierarchyGrid.Avalonia"
+  xmlns:scottplot="clr-namespace:ScottPlot.Avalonia;assembly=ScottPlot.Avalonia"
+  xmlns:models="clr-namespace:JedPlotUtils.Models;assembly=JedPlotUtils"
+  xmlns:converters="clr-namespace:JedPlotUtils.Avalonia.Components.Converters;assembly=JedPlotUtils.Avalonia.Components"
+  xmlns:viewModels="clr-namespace:JedPlotUtils.ScottPlot.ViewModels;assembly=JedPlotUtils.ScottPlot"
+  mc:Ignorable="d"
+  d:DesignWidth="800"
+  d:DesignHeight="450"
+  x:Class="JedPlotUtils.ScottPlot.Avalonia.Components.TimeSeriesViewer"
+  x:DataType="viewModels:TimeSeriesViewerViewModel"
+>
+  <UserControl.Resources>
     <converters:DisplayModeVisibilityConverter x:Key="DisplayModeVisibilityConverter" />
     <converters:ColorConverter x:Key="ColorConverter" />
 
@@ -265,7 +269,87 @@
         RowSpacing="3"
         x:Name="GridMainDisplay"
       >
-        <scottplot:AvaPlot x:Name="Chart" />
+        <scottplot:AvaPlot x:Name="Chart">
+          <scottplot:AvaPlot.ContextMenu>
+            <ContextMenu>
+              <MenuItem Command="{Binding CopyToClipboardCommand}" Header="Copy" />
+              <MenuItem Command="{Binding PasteFromClipboardCommand}" Header="Paste" />
+              <MenuItem Header="Series">
+                <MenuItem
+                  Command="{Binding RenameSeriesCommand}"
+                  CommandParameter="{Binding SelectedSeries}"
+                  Header="Rename series"
+                />
+                <MenuItem Header="Change series type">
+                  <MenuItem
+                    Command="{Binding ChangeSeriesChartTypesCommand}"
+                    CommandParameter="{x:Static models:SeriesChartType.Line}"
+                    Header="Line"
+                  />
+                  <MenuItem
+                    Command="{Binding ChangeSeriesChartTypesCommand}"
+                    CommandParameter="{x:Static models:SeriesChartType.StepLine}"
+                    Header="Step"
+                  />
+                  <MenuItem
+                    Command="{Binding ChangeSeriesChartTypesCommand}"
+                    CommandParameter="{x:Static models:SeriesChartType.Area}"
+                    Header="Area"
+                  />
+                  <MenuItem
+                    Command="{Binding ChangeSeriesChartTypesCommand}"
+                    CommandParameter="{x:Static models:SeriesChartType.Column}"
+                    Header="Column"
+                  />
+                </MenuItem>
+                <MenuItem
+                  Command="{Binding RemoveSelectionCommand}"
+                  CommandParameter="{Binding Selection}"
+                  Header="Remove selected series"
+                />
+                <MenuItem
+                  Command="{Binding RemoveUnselectedCommand}"
+                  CommandParameter="{Binding Selection}"
+                  Header="Keep only selected series"
+                />
+                <MenuItem Command="{Binding ClearSeriesCommand}" Header="Clear series" />
+              </MenuItem>
+              <Separator IsVisible="{Binding HasConnection}" />
+              <MenuItem Header="JD+" IsVisible="{Binding HasConnection}">
+                <MenuItem
+                  Command="{Binding DisaggregateCommand}"
+                  CommandParameter="{Binding SelectedSeries}"
+                  Header="Disaggregate"
+                />
+                <MenuItem Header="Tramo">
+                  <MenuItem
+                    Command="{Binding TramoForecastCommand}"
+                    CommandParameter="{Binding SelectedSeries}"
+                    Header="Forecasts"
+                  />
+                  <MenuItem
+                    Command="{Binding TramoFullProcessCommand}"
+                    CommandParameter="{Binding SelectedSeries}"
+                    Header="Full process"
+                  />
+                </MenuItem>
+
+                <MenuItem
+                  Command="{Binding ChangeFrequencyCommand}"
+                  CommandParameter="{Binding SelectedSeries}"
+                  Header="Change frequency"
+                />
+                <MenuItem Command="{Binding ClearDerivedCommand}" Header="Clear derived series" />
+              </MenuItem>
+              <Separator />
+              <MenuItem
+                Command="{Binding ShowSettingsCommand}"
+                CommandParameter="{Binding Configuration}"
+                Header="Settings"
+              />
+            </ContextMenu>
+          </scottplot:AvaPlot.ContextMenu>
+        </scottplot:AvaPlot>
         <!-- <lvc:CartesianChart -->
         <!--   DrawMarginFrame="{Binding Palette, Converter={StaticResource ColorConverter}}" -->
         <!--   FindingStrategy="CompareAll" -->
@@ -276,83 +360,7 @@
         <!--   x:Name="CartesianChart" -->
         <!-- > -->
         <!--   <lvc:CartesianChart.ContextMenu> -->
-        <!--     <ContextMenu> -->
-        <!--       <MenuItem Command="{Binding CopyToClipboardCommand}" Header="Copy" /> -->
-        <!--       <MenuItem Command="{Binding PasteFromClipboardCommand}" Header="Paste" /> -->
-        <!--       <MenuItem Header="Series"> -->
-        <!--         <MenuItem -->
-        <!--           Command="{Binding RenameSeriesCommand}" -->
-        <!--           CommandParameter="{Binding SelectedSeries}" -->
-        <!--           Header="Rename series" -->
-        <!--         /> -->
-        <!--         <MenuItem Header="Change series type"> -->
-        <!--           <MenuItem -->
-        <!--             Command="{Binding ChangeSeriesChartTypesCommand}" -->
-        <!--             CommandParameter="{x:Static models:SeriesChartType.Line}" -->
-        <!--             Header="Line" -->
-        <!--           /> -->
-        <!--           <MenuItem -->
-        <!--             Command="{Binding ChangeSeriesChartTypesCommand}" -->
-        <!--             CommandParameter="{x:Static models:SeriesChartType.StepLine}" -->
-        <!--             Header="Step" -->
-        <!--           /> -->
-        <!--           <MenuItem -->
-        <!--             Command="{Binding ChangeSeriesChartTypesCommand}" -->
-        <!--             CommandParameter="{x:Static models:SeriesChartType.Area}" -->
-        <!--             Header="Area" -->
-        <!--           /> -->
-        <!--           <MenuItem -->
-        <!--             Command="{Binding ChangeSeriesChartTypesCommand}" -->
-        <!--             CommandParameter="{x:Static models:SeriesChartType.Column}" -->
-        <!--             Header="Column" -->
-        <!--           /> -->
-        <!--         </MenuItem> -->
-        <!--         <MenuItem -->
-        <!--           Command="{Binding RemoveSelectionCommand}" -->
-        <!--           CommandParameter="{Binding Selection}" -->
-        <!--           Header="Remove selected series" -->
-        <!--         /> -->
-        <!--         <MenuItem -->
-        <!--           Command="{Binding RemoveUnselectedCommand}" -->
-        <!--           CommandParameter="{Binding Selection}" -->
-        <!--           Header="Keep only selected series" -->
-        <!--         /> -->
-        <!--         <MenuItem Command="{Binding ClearSeriesCommand}" Header="Clear series" /> -->
-        <!--       </MenuItem> -->
-        <!--       <Separator IsVisible="{Binding HasConnection}" /> -->
-        <!--       <MenuItem Header="JD+" IsVisible="{Binding HasConnection}"> -->
-        <!--         <MenuItem -->
-        <!--           Command="{Binding DisaggregateCommand}" -->
-        <!--           CommandParameter="{Binding SelectedSeries}" -->
-        <!--           Header="Disaggregate" -->
-        <!--         /> -->
-        <!--         <MenuItem Header="Tramo"> -->
-        <!--           <MenuItem -->
-        <!--             Command="{Binding TramoForecastCommand}" -->
-        <!--             CommandParameter="{Binding SelectedSeries}" -->
-        <!--             Header="Forecasts" -->
-        <!--           /> -->
-        <!--           <MenuItem -->
-        <!--             Command="{Binding TramoFullProcessCommand}" -->
-        <!--             CommandParameter="{Binding SelectedSeries}" -->
-        <!--             Header="Full process" -->
-        <!--           /> -->
-        <!--         </MenuItem> -->
-        <!-- -->
-        <!--         <MenuItem -->
-        <!--           Command="{Binding ChangeFrequencyCommand}" -->
-        <!--           CommandParameter="{Binding SelectedSeries}" -->
-        <!--           Header="Change frequency" -->
-        <!--         /> -->
-        <!--         <MenuItem Command="{Binding ClearDerivedCommand}" Header="Clear derived series" /> -->
-        <!--       </MenuItem> -->
-        <!--       <Separator /> -->
-        <!--       <MenuItem -->
-        <!--         Command="{Binding ShowSettingsCommand}" -->
-        <!--         CommandParameter="{Binding Configuration}" -->
-        <!--         Header="Settings" -->
-        <!--       /> -->
-        <!--     </ContextMenu> -->
+
         <!--   </lvc:CartesianChart.ContextMenu> -->
         <!-- </lvc:CartesianChart> -->
 

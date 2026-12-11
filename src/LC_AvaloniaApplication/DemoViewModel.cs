@@ -49,23 +49,32 @@ public partial class DemoViewModel : BaseViewModel
         ScottPlotTimeSeriesViewModel = new();
         _random = new Random(0);
 
-        AddSeries = ReactiveCommand.Create(
-            () =>
-                LiveChartsTimeSeriesViewModel.Add(
-                    GenerateTimeSeriesInfo("A", new DateOnly(2000, 1, 1), 24, d => d.AddMonths(3))
-                )
-        );
-        AddSeriesWithAuxiliaryData = ReactiveCommand.Create(
-            () =>
-                LiveChartsTimeSeriesViewModel.Add(
-                    GenerateTimeSeriesInfoWithAuxiliaryData(
-                        "A",
-                        new DateOnly(2000, 1, 1),
-                        24,
-                        d => d.AddMonths(1)
-                    )
-                )
-        );
+        AddSeries = ReactiveCommand.Create(() =>
+        {
+            var tsi = GenerateTimeSeriesInfo("A", new DateOnly(2000, 1, 1), 24, d =>
+                d.AddMonths(LiveChartsTimeSeriesViewModel.SeriesCache.Count % 2 == 0 ? 1 : 3)
+            ) with
+            {
+                ChartType = SeriesChartType.Line,
+            };
+
+            LiveChartsTimeSeriesViewModel.Add(tsi);
+            ScottPlotTimeSeriesViewModel.Add(tsi);
+        });
+
+        AddSeriesWithAuxiliaryData = ReactiveCommand.Create(() =>
+        {
+            var tsi = GenerateTimeSeriesInfoWithAuxiliaryData(
+                "A",
+                new DateOnly(2000, 1, 1),
+                24,
+                d => d.AddMonths(1)
+            );
+
+            LiveChartsTimeSeriesViewModel.Add(tsi);
+            ScottPlotTimeSeriesViewModel.Add(tsi);
+        });
+
         ClearSeries = ReactiveCommand.Create(() =>
         {
             Signal
@@ -74,8 +83,8 @@ public partial class DemoViewModel : BaseViewModel
         });
 
         AddChartWindowInteraction.RegisterHandler(ctx => ctx.SetOutput(RxVoid.Default));
-        AddChartWindow = ReactiveCommand.CreateFromTask(
-            () => AddChartWindowInteraction.Handle(RxVoid.Default)
+        AddChartWindow = ReactiveCommand.CreateFromTask(() =>
+            AddChartWindowInteraction.Handle(RxVoid.Default)
         );
     }
 

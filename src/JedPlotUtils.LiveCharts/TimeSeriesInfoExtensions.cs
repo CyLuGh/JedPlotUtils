@@ -29,7 +29,7 @@ public static class TimeSeriesInfoExtensions
     {
         var collection = new ObservableCollection<DateTimePoint>();
 
-        var freq = tsi.Frequency.Match(f => f, () => DetectFrequency(tsi.Data.Keys));
+        var freq = tsi.Frequency.Match(f => f, () => tsi.Data.Keys.DetectFrequency());
 
         if (freq == Frequency.Undefined)
         {
@@ -39,7 +39,7 @@ public static class TimeSeriesInfoExtensions
         }
         else
         {
-            var increment = GetMonthIncrement(freq);
+            var increment = freq.GetMonthIncrement();
             var end = tsi.Data.Max(x => x.Key);
             var date = tsi.Data.Min(x => x.Key);
 
@@ -56,57 +56,5 @@ public static class TimeSeriesInfoExtensions
         }
 
         return collection;
-    }
-
-    private static int GetMonthIncrement(Frequency frequency) =>
-        frequency switch
-        {
-            Frequency.Monthly => 1,
-            Frequency.BiMonthly => 2,
-            Frequency.Quarterly => 3,
-            Frequency.QuadriMonthly => 4,
-            Frequency.HalfYearly => 6,
-            Frequency.Yearly => 12,
-            _ => throw new ArgumentOutOfRangeException(nameof(frequency), frequency, null),
-        };
-
-    private static Frequency DetectFrequency(IEnumerable<DateOnly> dates)
-    {
-        var ordered = dates.Distinct().OrderBy(d => d).ToSeq();
-
-        if (ordered.Length < 2)
-            return Frequency.Undefined;
-
-        var monthDiffs = ordered
-            .Zip(ordered.Skip(1), (a, b) => (b.Year - a.Year) * 12 + (b.Month - a.Month))
-            .Where(d => d > 0)
-            .ToSeq();
-
-        if (monthDiffs.Length == 0)
-            return Frequency.Undefined;
-
-        var periodInMonths = monthDiffs.Aggregate(Gcd);
-
-        return periodInMonths switch
-        {
-            1 => Frequency.Monthly,
-            2 => Frequency.BiMonthly,
-            3 => Frequency.Quarterly,
-            4 => Frequency.QuadriMonthly,
-            6 => Frequency.HalfYearly,
-            12 => Frequency.Yearly,
-            _ => Frequency.Undefined,
-        };
-    }
-
-    // greatest common divisor for month differences
-    private static int Gcd(int a, int b)
-    {
-        while (b != 0)
-        {
-            (a, b) = (b, a % b);
-        }
-
-        return a;
     }
 }
