@@ -1,9 +1,7 @@
-﻿using System.Globalization;
-using JedPlotUtils.Models;
+﻿using JedPlotUtils.Models;
 using LanguageExt;
 using ScottPlot;
 using ScottPlot.Plottables;
-using List = DocumentFormat.OpenXml.Office2010.ExcelAc.List;
 
 namespace JedPlotUtils.ScottPlot;
 
@@ -243,16 +241,14 @@ public static class PlotExtensions
         double smallestDistance = double.MaxValue;
         for (int i = 0; i < nearestPoints.Count; i++)
         {
-            if (nearestPoints[i].Item2.IsReal)
-            {
-                /* Compute distance of the point to the mouse */
-                double distance = nearestPoints[i].Item2.Coordinates.Distance(mouseLocation);
-                if (distance < smallestDistance)
-                {
-                    result = nearestPoints[i].Item1;
-                    smallestDistance = distance;
-                }
-            }
+            if (!nearestPoints[i].Item2.IsReal) continue;
+            
+            /* Compute distance of the point to the mouse */
+            double distance = nearestPoints[i].Item2.Coordinates.Distance(mouseLocation);
+            if (!(distance < smallestDistance)) continue;
+            
+            result = nearestPoints[i].Item1;
+            smallestDistance = distance;
         }
 
         return result;

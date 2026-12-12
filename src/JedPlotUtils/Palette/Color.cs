@@ -164,27 +164,90 @@ public readonly record struct Color
 
     public static Color FromArgb(byte a, byte r, byte g, byte b) => new(a, r, g, b);
 
-    public static Color GetBestForegroundColor(Color color) =>
-        GetBestForegroundColor(color.R, color.G, color.B);
-
-    public static Color GetBestForegroundColor(byte r, byte g, byte b)
+    /// <summary>
+    /// Raises the luminance cutoff above WCAG's ~0.1791 so mid-tone
+    /// greens, mauves, and blues keep crisp white text longer.
+    /// </summary>
+    public static Color GetPreferredTextColor(
+        Color background,
+        double whiteBiasThreshold = 0.30,
+        bool useSoftDark = true
+    )
     {
-        double Linearize(byte c)
-        {
-            double v = c / 255.0;
-            return v <= 0.04045 ? v / 12.92 : Math.Pow((v + 0.055) / 1.055, 2.4);
-        }
+        var dark = useSoftDark ? Colors.SoftDark : Colors.Black;
+        double lum = RelativeLuminance(background);
 
-        double rl = Linearize(r);
-        double gl = Linearize(g);
-        double bl = Linearize(b);
+        if (lum < whiteBiasThreshold)
+            return Colors.White;
 
-        double luminance = 0.2126 * rl + 0.7152 * gl + 0.0722 * bl;
+        return ContrastRatio(background, dark) >= ContrastRatio(background, Colors.White)
+            ? dark
+            : Colors.White;
+    }
 
-        double contrastWithBlack = (luminance + 0.05) / 0.05;
-        double contrastWithWhite = 1.05 / (luminance + 0.05);
+    /// <summary>
+    /// Picks whichever of white or soft-dark actually meets a target WCAG ratio
+    /// (such as 4.5 for body text), falling back to whichever ratio is higher.
+    /// </summary>
+    public static Color GetAccessibleTextColor(
+        Color background,
+        double minContrastRatio = 4.5,
+        bool preferWhiteOnTie = true,
+        bool useSoftDark = true
+    )
+    {
+        Color dark = useSoftDark ? Colors.SoftDark : Colors.Black;
+        double whiteRatio = ContrastRatio(background, Colors.White);
+        double darkRatio = ContrastRatio(background, dark);
 
-        return contrastWithBlack > contrastWithWhite ? Colors.Black : Colors.White;
+        bool whiteOk = whiteRatio >= minContrastRatio;
+        bool darkOk = darkRatio >= minContrastRatio;
+
+        if (whiteOk && darkOk)
+            return preferWhiteOnTie
+                ? Colors.White
+                : (whiteRatio >= darkRatio ? Colors.White : dark);
+
+        if (whiteOk)
+            return Colors.White;
+        if (darkOk)
+            return dark;
+
+        return whiteRatio >= darkRatio ? Colors.White : dark;
+    }
+
+    public static Color GetBestForegroundColor(Color color)
+    {
+        double blackContrast = ContrastRatio(color, Colors.Black);
+        double whiteContrast = ContrastRatio(color, Colors.White);
+
+        return blackContrast >= whiteContrast ? Colors.Black : Colors.White;
+    }
+
+    private static double Linearize(byte c)
+    {
+        double v = c / 255.0;
+        return v <= 0.04045 ? v / 12.92 : Math.Pow((v + 0.055) / 1.055, 2.4);
+    }
+
+    private static double RelativeLuminance(Color c)
+    {
+        double rl = Linearize(c.R);
+        double gl = Linearize(c.G);
+        double bl = Linearize(c.B);
+
+        return 0.2126 * rl + 0.7152 * gl + 0.0722 * bl;
+    }
+
+    private static double ContrastRatio(Color a, Color b)
+    {
+        double l1 = RelativeLuminance(a);
+        double l2 = RelativeLuminance(b);
+
+        if (l1 < l2)
+            (l1, l2) = (l2, l1);
+
+        return (l1 + 0.05) / (l2 + 0.05);
     }
 }
 
@@ -192,6 +255,7 @@ public static class Colors
 {
     public static readonly Color Black = new(255, 0, 0, 0);
     public static readonly Color White = new(255, 255, 255, 255);
+    public static readonly Color SoftDark = new(24, 24, 27);
 }
 
 public static class ThemeColorConverter

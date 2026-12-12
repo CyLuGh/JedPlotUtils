@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using JedPlotUtils.Avalonia.Components;
 using JedPlotUtils.Models;
+using JedPlotUtils.Palette;
 using JedPlotUtils.ScottPlot.ViewModels;
 using LanguageExt;
 using ReactiveUI;
@@ -11,10 +12,10 @@ using ReactiveUI.Primitives.Disposables;
 using ReactiveUI.Primitives.Extensions;
 using ReactiveUI.Primitives.ObservableEvents;
 using ScottPlot;
-using ScottPlot.Avalonia;
-using ScottPlot.Interactivity.UserActionResponses;
 using ScottPlot.Plottables;
 using AV = Avalonia;
+using Color = JedPlotUtils.Palette.Color;
+using Colors = JedPlotUtils.Palette.Colors;
 using SelectionMode = JedPlotUtils.Models.SelectionMode;
 using Signal = ReactiveUI.Primitives.Signals.Signal;
 
@@ -356,22 +357,43 @@ public partial class TimeSeriesViewer : ATimeSeriesViewer<TimeSeriesViewerViewMo
                 {
                     var (identifier, period) = t;
 
+                    var seriesInfo = viewModel.SeriesCache.Find(identifier);
+
+                    view._highlightMarker ??= view.Chart.Plot.Add.Marker(0, 0);
+                    view._highlightText ??= view.Chart.Plot.Add.Text("", 0, 0);
+
+                    var palette = viewModel
+                        .Configuration.Match(s => s, () => TimeSeriesViewerSettings.Default)
+                        .Palette.ToPalette();
+                    var background = seriesInfo.Match(palette.GetColor, () => Colors.White);
+                    var foreground = Color.GetPreferredTextColor(background);
+
                     var x = period.ToOADate();
-                    var y = viewModel
-                        .SeriesCache.Find(identifier)
+                    var y = seriesInfo
                         .Bind(tsi => tsi.Data.Find(period))
                         .Match(v => v, () => double.NaN);
                     var mid = view.Chart.Plot.FindPlotCenter();
 
-                    view._highlightMarker ??= view.Chart.Plot.Add.Marker(0, 0);
-
-                    view._highlightText ??= view.Chart.Plot.Add.Text("", 0, 0);
-
-                    view._highlightText.LabelText = y.ToString();
+                    view._highlightText.LabelText = string.Join(
+                        Environment.NewLine,
+                        $" {viewModel.DateFormatter.Match(f => f(period), () => period.ToShortDateString())} ",
+                        $" {y.ToString(
+                        viewModel.NumberFormat,
+                        CultureInfo.CurrentCulture
+                    )} "
+                    );
                     view._highlightText.AlignHighlightText(new Coordinates(x, y), mid.X, mid.Y, 7f);
                     view._highlightText.IsVisible = true;
-                    view._highlightText.LabelFontSize = 14f;
+                    view._highlightText.LabelFontSize = 16f;
+                    view._highlightText.LabelBold = true;
                     view._highlightText.Location = new(x, y);
+                    view._highlightText.LabelBackgroundColor = background.Convert();
+                    view._highlightText.LabelFontColor = foreground.Convert();
+
+                    view._highlightMarker.Position = new(x, y);
+                    view._highlightMarker.Size = 15f;
+                    view._highlightMarker.Color = background.Convert();
+                    view._highlightMarker.IsVisible = true;
                 });
 
                 ctx.Input.IfNone(() =>
