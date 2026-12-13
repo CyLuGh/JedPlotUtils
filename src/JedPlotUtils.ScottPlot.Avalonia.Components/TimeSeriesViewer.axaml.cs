@@ -414,96 +414,96 @@ public partial class TimeSeriesViewer : ATimeSeriesViewer<TimeSeriesViewerViewMo
         MultipleDisposable disposables
     )
     {
-        // Signal
-        //     .FromEventPattern<EventHandler<PointerEventArgs>, PointerEventArgs>(
-        //         handler => view.CartesianChart.PointerReleased += handler,
-        //         handler => view.CartesianChart.PointerReleased -= handler
-        //     )
-        //     .Subscribe(_ =>
-        //     {
-        //         _dragStarted = false;
-        //         _dragPointerPressedEventArgs = Option<PointerPressedEventArgs>.None;
-        //     })
-        //     .DisposeWith(disposables);
-        //
-        // Signal
-        //     .FromEventPattern<EventHandler<PointerEventArgs>, PointerEventArgs>(
-        //         handler => view.CartesianChart.PointerMoved += handler,
-        //         handler => view.CartesianChart.PointerMoved -= handler
-        //     )
-        //     .SubscribeAsync(async t =>
-        //     {
-        //         var args = t.EventArgs;
-        //         if (
-        //             args.Properties.IsLeftButtonPressed
-        //             && !viewModel.Selection.IsEmpty
-        //             && !_dragStarted
-        //         )
-        //         {
-        //             await _dragPointerPressedEventArgs.IfSomeAsync(async evt =>
-        //             {
-        //                 var delta = args.GetPosition(view) - evt.GetPosition(view);
-        //                 if (delta is { X: < 5, Y: < 5 })
-        //                     return;
-        //
-        //                 _dragStarted = true;
-        //
-        //                 var dragData = new DataTransfer();
-        //
-        //                 string filePath;
-        //                 var series = !viewModel.SelectedSeries.IsEmpty
-        //                     ? viewModel.SelectedSeries
-        //                     : viewModel.SeriesCache.Values.ToSeq();
-        //
-        //                 if ((args.KeyModifiers & KeyModifiers.Control) != 0)
-        //                 {
-        //                     var csv = series.ToCsv(
-        //                         separator: "\t",
-        //                         formatProvider: CultureInfo.CurrentCulture
-        //                     );
-        //                     dragData.Add(DataTransferItem.CreateText(csv));
-        //
-        //                     filePath = Path.Combine(
-        //                         Path.GetTempPath(),
-        //                         $"{Guid.CreateVersion7():N}.xlsx"
-        //                     );
-        //                     await File.WriteAllBytesAsync(filePath, series.ToExcelBytes());
-        //                 }
-        //                 else
-        //                 {
-        //                     var csv = series.ToCsv();
-        //                     dragData.Add(DataTransferItem.CreateText(csv));
-        //
-        //                     filePath = Path.Combine(
-        //                         Path.GetTempPath(),
-        //                         $"{Guid.CreateVersion7():N}.csv"
-        //                     );
-        //                     await File.WriteAllTextAsync(filePath, csv);
-        //                 }
-        //
-        //                 var storageFile = await (
-        //                     TopLevel
-        //                         .GetTopLevel(view)
-        //                         ?.StorageProvider.TryGetFileFromPathAsync(filePath)!
-        //                 ).ConfigureAwait(false);
-        //                 if (storageFile is not null)
-        //                     dragData.Add(DataTransferItem.CreateFile(storageFile));
-        //
-        //                 dragData.Add(
-        //                     DataTransferItem.Create(
-        //                         DataFormat.CreateBytesApplicationFormat("jedplot.timeseries"),
-        //                         series.ToBytes()
-        //                     )
-        //                 );
-        //
-        //                 await DragDrop.DoDragDropAsync(evt, dragData, DragDropEffects.Copy);
-        //
-        //                 _dragStarted = false;
-        //                 _dragPointerPressedEventArgs = Option<PointerPressedEventArgs>.None;
-        //             });
-        //         }
-        //     })
-        //     .DisposeWith(disposables);
+        Signal
+            .FromEventPattern<EventHandler<PointerEventArgs>, PointerEventArgs>(
+                handler => view.Chart.PointerReleased += handler,
+                handler => view.Chart.PointerReleased -= handler
+            )
+            .Subscribe(_ =>
+            {
+                _dragStarted = false;
+                _dragPointerPressedEventArgs = Option<PointerPressedEventArgs>.None;
+            })
+            .DisposeWith(disposables);
+        
+        Signal
+            .FromEventPattern<EventHandler<PointerEventArgs>, PointerEventArgs>(
+                handler => view.Chart.PointerMoved += handler,
+                handler => view.Chart.PointerMoved -= handler
+            )
+            .SubscribeAsync(async t =>
+            {
+                var args = t.EventArgs;
+                if (
+                    args.Properties.IsLeftButtonPressed
+                    && !viewModel.Selection.IsEmpty
+                    && !_dragStarted
+                )
+                {
+                    await _dragPointerPressedEventArgs.IfSomeAsync(async evt =>
+                    {
+                        var delta = args.GetPosition(view) - evt.GetPosition(view);
+                        if (delta is { X: < 5, Y: < 5 })
+                            return;
+        
+                        _dragStarted = true;
+        
+                        var dragData = new DataTransfer();
+        
+                        string filePath;
+                        var series = !viewModel.SelectedSeries.IsEmpty
+                            ? viewModel.SelectedSeries
+                            : viewModel.SeriesCache.Values.ToSeq();
+        
+                        if ((args.KeyModifiers & KeyModifiers.Control) != 0)
+                        {
+                            var csv = series.ToCsv(
+                                separator: "\t",
+                                formatProvider: CultureInfo.CurrentCulture
+                            );
+                            dragData.Add(DataTransferItem.CreateText(csv));
+        
+                            filePath = Path.Combine(
+                                Path.GetTempPath(),
+                                $"{Guid.CreateVersion7():N}.xlsx"
+                            );
+                            await File.WriteAllBytesAsync(filePath, series.ToExcelBytes());
+                        }
+                        else
+                        {
+                            var csv = series.ToCsv();
+                            dragData.Add(DataTransferItem.CreateText(csv));
+        
+                            filePath = Path.Combine(
+                                Path.GetTempPath(),
+                                $"{Guid.CreateVersion7():N}.csv"
+                            );
+                            await File.WriteAllTextAsync(filePath, csv);
+                        }
+        
+                        var storageFile = await (
+                            TopLevel
+                                .GetTopLevel(view)
+                                ?.StorageProvider.TryGetFileFromPathAsync(new Uri(filePath))!
+                        ).ConfigureAwait(false);
+                        if (storageFile is not null)
+                            dragData.Add(DataTransferItem.CreateFile(storageFile));
+        
+                        dragData.Add(
+                            DataTransferItem.Create(
+                                DataFormat.CreateBytesApplicationFormat("jedplot.timeseries"),
+                                series.ToBytes()
+                            )
+                        );
+        
+                        await DragDrop.DoDragDropAsync(evt, dragData, DragDropEffects.Copy);
+        
+                        _dragStarted = false;
+                        _dragPointerPressedEventArgs = Option<PointerPressedEventArgs>.None;
+                    });
+                }
+            })
+            .DisposeWith(disposables);
 
         Signal
             .FromEventPattern<EventHandler<DragEventArgs>, DragEventArgs>(
