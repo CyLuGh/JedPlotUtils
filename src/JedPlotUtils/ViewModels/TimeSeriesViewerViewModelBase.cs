@@ -292,18 +292,23 @@ public abstract partial class TimeSeriesViewerViewModelBase : BaseViewModel
             HandleStatusBarVisibility(disposables);
 
             Signal
-                .Return(TimeSeriesViewerConfigurationViewModel.Load())
+                .Return(Configuration.Match(c => c, TimeSeriesViewerConfigurationViewModel.Load()))
                 .DistinctUntilChanged() // Make sure we only update the settings when they change
                 .ObserveOn(RxSchedulers.MainThreadScheduler)
                 .Subscribe(settings =>
                 {
-                    settings.IfSome(s =>
+                    if (!HasConnection)
                     {
-                        if (s.AutoConnect)
-                            Signal.Return(s.WebServiceAddress).InvokeCommand(GetConnectionCommand);
-                    });
+                        settings.IfSome(s =>
+                        {
+                            if (s.AutoConnect)
+                                Signal
+                                    .Return(s.WebServiceAddress)
+                                    .InvokeCommand(GetConnectionCommand);
+                        });
+                    }
 
-                    Configuration = settings;
+                    Configuration = settings.Match(o => o, () => TimeSeriesViewerSettings.Default);
                     HierarchyGridViewModel.Theme = new LightGridTheme();
                 })
                 .DisposeWith(disposables);
@@ -740,9 +745,8 @@ public abstract partial class TimeSeriesViewerViewModelBase : BaseViewModel
 
         this.WhenAnyValue(x => x.DateFormatter)
             .Select(o =>
-                o.Match(
-                    Signal.Return,
-                    () => Signal.Return<Func<DateOnly, string>>(d => d.ToString("yyyy-MM"))
+                o.Match(Signal.Return, () =>
+                    Signal.Return<Func<DateOnly, string>>(d => d.ToString("yyyy-MM"))
                 )
             )
             .SwitchTo()
@@ -1029,13 +1033,10 @@ public abstract partial class TimeSeriesViewerViewModelBase : BaseViewModel
 
     private IEnumerable<(string description, Action<ResultSet> action)> BuildStaticContext()
     {
-        yield return new(
-            "Settings",
-            _ =>
-            {
-                Signal.Return(Configuration).InvokeCommand(ShowSettingsCommand);
-            }
-        );
+        yield return new("Settings", _ =>
+        {
+            Signal.Return(Configuration).InvokeCommand(ShowSettingsCommand);
+        });
     }
 
     private IEnumerable<(

@@ -2,6 +2,7 @@
   <ItemGroup>
     <PackageReference Include="Avalonia" />
     <PackageReference Include="Avalonia.Controls.ColorPicker" />
+    <PackageReference Include="HierarchyGrid.Avalonia" />
     <PackageReference Include="ReactiveUI.Avalonia" />
   </ItemGroup>
 

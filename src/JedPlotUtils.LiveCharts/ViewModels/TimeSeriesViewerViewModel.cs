@@ -1,5 +1,6 @@
 ﻿using System.Collections.ObjectModel;
 using System.Globalization;
+using JedPlotUtils.Avalonia.Components;
 using JedPlotUtils.Models;
 using LanguageExt;
 using LiveChartsCore;
@@ -260,9 +261,8 @@ public partial class TimeSeriesViewerViewModel
         {
             this.WhenAnyValue(x => x.DateFormatter)
                 .Select(o =>
-                    o.Match(
-                        Signal.Return,
-                        () => Signal.Return<Func<DateOnly, string>>(d => d.ToString("yyyy-MM"))
+                    o.Match(Signal.Return, () =>
+                        Signal.Return<Func<DateOnly, string>>(d => d.ToString("yyyy-MM"))
                     )
                 )
                 .SwitchTo()
