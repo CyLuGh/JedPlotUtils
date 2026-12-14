@@ -195,6 +195,7 @@ public static class PlotExtensions
                         Value = tsi.Data.Find(date, v => v, () => double.NaN),
                         Size = barWidth,
                         LineColor = di.Stroke,
+                        LineWidth = di.Thickness,
                         FillColor = di.Fill ?? Colors.Transparent,
                     });
 
@@ -227,14 +228,10 @@ public static class PlotExtensions
         /* Get the nearest point of each scatter */
         var nearestPoints = series
             .Map(t =>
-                t.Item2 switch
-                {
-                    Scatter s => (t.Item1, s),
-                    _ => Option<(Identifier, Scatter)>.None,
-                }
+                plot.GetNearest(mouseLocation, t.Item2)
+                    .Bind<(Identifier, DataPoint)>(dp => (t.Item1, dp))
             )
-            .Somes()
-            .Map(t => (t.Item1, t.Item2.Data.GetNearest(mouseLocation, plot.LastRender)));
+            .Somes();
 
         Option<Identifier> result = Option<Identifier>.None;
         /* Determine which scatter nearest point is nearest to the mouse */
@@ -268,6 +265,12 @@ public static class PlotExtensions
                 DataPoint dp = s.Data.GetNearest(mouseLocation, plot.LastRender);
                 return dp;
 
+            case BarPlot bp:
+                var index = bp.Bars.FindIndex(b => b.Rect.Contains(mouseLocation));
+                return index >= 0
+                    ? new DataPoint(bp.Bars[index].Position, bp.Bars[index].Value, index)
+                    : Option<DataPoint>.None;
+
             default:
                 return Option<DataPoint>.None;
         }
@@ -284,6 +287,10 @@ public static class PlotExtensions
             case Scatter s:
                 DataPoint dp = s.Data.GetNearestX(mouseLocation, plot.LastRender);
                 return !double.IsNaN(dp.Y) ? dp.X.ToDateOnly() : Option<DateOnly>.None;
+
+            case BarPlot bp:
+                return bp.Bars.Find(b => b.Rect.Contains(mouseLocation))?.Position.ToDateOnly()
+                    ?? Option<DateOnly>.None;
 
             default:
                 return Option<DateOnly>.None;

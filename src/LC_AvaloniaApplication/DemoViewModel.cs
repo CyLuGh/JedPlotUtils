@@ -55,7 +55,7 @@ public partial class DemoViewModel : BaseViewModel
                 d.AddMonths(LiveChartsTimeSeriesViewModel.SeriesCache.Count % 2 == 0 ? 1 : 3)
             ) with
             {
-                ChartType = SeriesChartType.Line,
+                ChartType = SeriesChartType.Column,
             };
 
             LiveChartsTimeSeriesViewModel.Add(tsi);

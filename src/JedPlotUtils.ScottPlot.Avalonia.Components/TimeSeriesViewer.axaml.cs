@@ -1,6 +1,7 @@
 using System.Globalization;
 using Avalonia.Controls;
 using Avalonia.Input;
+using JDPlus.WS.Models;
 using JedPlotUtils.Avalonia.Components;
 using JedPlotUtils.Models;
 using JedPlotUtils.Palette;
@@ -347,7 +348,13 @@ public partial class TimeSeriesViewer : ATimeSeriesViewer<TimeSeriesViewerViewMo
                     .Bind(t => view.Chart.Plot.GetNearest(mouseLocation, t.Item2))
                     .Bind(dp => !double.IsNaN(dp.Y) ? dp.X.ToDateOnly() : Option<DateOnly>.None);
 
-                viewModel.HoveredPoint = from i in id from p in period select (i, p);
+                viewModel.HoveredPoint =
+                    from i in id
+                    from p in period
+                    select (
+                        i,
+                        p.FindClosestDate(viewModel.SeriesCache.Find(i).Bind(tsi => tsi.Frequency))
+                    );
             })
             .DisposeWith(disposables);
 
