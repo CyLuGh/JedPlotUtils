@@ -32,8 +32,6 @@ public partial class DemoView : ReactiveUserControl<DemoViewModel>
         MultipleDisposable disposables
     )
     {
-        //view.TimeSeriesViewer.ViewModel = viewModel.LiveChartsTimeSeriesViewModel;
-
         viewModel
             .AddChartWindowInteraction.RegisterHandler(ctx =>
             {

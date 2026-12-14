@@ -344,7 +344,8 @@ public partial class TimeSeriesViewer : ATimeSeriesViewer<TimeSeriesViewerViewMo
                 var id = view.Chart.Plot.FindNearestSeries(mouseLocation, viewModel.Series);
 
                 var period = id.Bind(ns => viewModel.Series.Find(t => t.Item1.Equals(ns)))
-                    .Bind(t => view.Chart.Plot.GetNearestX(mouseLocation, t.Item2));
+                    .Bind(t => view.Chart.Plot.GetNearest(mouseLocation, t.Item2))
+                    .Bind(dp => !double.IsNaN(dp.Y) ? dp.X.ToDateOnly() : Option<DateOnly>.None);
 
                 viewModel.HoveredPoint = from i in id from p in period select (i, p);
             })
@@ -377,10 +378,7 @@ public partial class TimeSeriesViewer : ATimeSeriesViewer<TimeSeriesViewerViewMo
                     view._highlightText.LabelText = string.Join(
                         Environment.NewLine,
                         $" {viewModel.DateFormatter.Match(f => f(period), () => period.ToShortDateString())} ",
-                        $" {y.ToString(
-                        viewModel.NumberFormat,
-                        CultureInfo.CurrentCulture
-                    )} "
+                        $" {seriesInfo.Match(tsi => tsi.Label, () => "?")}: {y.ToString(viewModel.NumberFormat, CultureInfo.CurrentCulture)} "
                     );
                     view._highlightText.AlignHighlightText(new Coordinates(x, y), mid.X, mid.Y, 7f);
                     view._highlightText.IsVisible = true;
@@ -425,7 +423,7 @@ public partial class TimeSeriesViewer : ATimeSeriesViewer<TimeSeriesViewerViewMo
                 _dragPointerPressedEventArgs = Option<PointerPressedEventArgs>.None;
             })
             .DisposeWith(disposables);
-        
+
         Signal
             .FromEventPattern<EventHandler<PointerEventArgs>, PointerEventArgs>(
                 handler => view.Chart.PointerMoved += handler,
@@ -445,16 +443,16 @@ public partial class TimeSeriesViewer : ATimeSeriesViewer<TimeSeriesViewerViewMo
                         var delta = args.GetPosition(view) - evt.GetPosition(view);
                         if (delta is { X: < 5, Y: < 5 })
                             return;
-        
+
                         _dragStarted = true;
-        
+
                         var dragData = new DataTransfer();
-        
+
                         string filePath;
                         var series = !viewModel.SelectedSeries.IsEmpty
                             ? viewModel.SelectedSeries
                             : viewModel.SeriesCache.Values.ToSeq();
-        
+
                         if ((args.KeyModifiers & KeyModifiers.Control) != 0)
                         {
                             var csv = series.ToCsv(
@@ -462,7 +460,7 @@ public partial class TimeSeriesViewer : ATimeSeriesViewer<TimeSeriesViewerViewMo
                                 formatProvider: CultureInfo.CurrentCulture
                             );
                             dragData.Add(DataTransferItem.CreateText(csv));
-        
+
                             filePath = Path.Combine(
                                 Path.GetTempPath(),
                                 $"{Guid.CreateVersion7():N}.xlsx"
@@ -473,14 +471,14 @@ public partial class TimeSeriesViewer : ATimeSeriesViewer<TimeSeriesViewerViewMo
                         {
                             var csv = series.ToCsv();
                             dragData.Add(DataTransferItem.CreateText(csv));
-        
+
                             filePath = Path.Combine(
                                 Path.GetTempPath(),
                                 $"{Guid.CreateVersion7():N}.csv"
                             );
                             await File.WriteAllTextAsync(filePath, csv);
                         }
-        
+
                         var storageFile = await (
                             TopLevel
                                 .GetTopLevel(view)
@@ -488,16 +486,16 @@ public partial class TimeSeriesViewer : ATimeSeriesViewer<TimeSeriesViewerViewMo
                         ).ConfigureAwait(false);
                         if (storageFile is not null)
                             dragData.Add(DataTransferItem.CreateFile(storageFile));
-        
+
                         dragData.Add(
                             DataTransferItem.Create(
                                 DataFormat.CreateBytesApplicationFormat("jedplot.timeseries"),
                                 series.ToBytes()
                             )
                         );
-        
+
                         await DragDrop.DoDragDropAsync(evt, dragData, DragDropEffects.Copy);
-        
+
                         _dragStarted = false;
                         _dragPointerPressedEventArgs = Option<PointerPressedEventArgs>.None;
                     });

@@ -241,17 +241,36 @@ public static class PlotExtensions
         double smallestDistance = double.MaxValue;
         for (int i = 0; i < nearestPoints.Count; i++)
         {
-            if (!nearestPoints[i].Item2.IsReal) continue;
-            
+            if (!nearestPoints[i].Item2.IsReal)
+                continue;
+
             /* Compute distance of the point to the mouse */
             double distance = nearestPoints[i].Item2.Coordinates.Distance(mouseLocation);
-            if (!(distance < smallestDistance)) continue;
-            
+            if (!(distance < smallestDistance))
+                continue;
+
             result = nearestPoints[i].Item1;
             smallestDistance = distance;
         }
 
         return result;
+    }
+
+    public static Option<DataPoint> GetNearest(
+        this Plot plot,
+        Coordinates mouseLocation,
+        ChartSeries cs
+    )
+    {
+        switch (cs)
+        {
+            case Scatter s:
+                DataPoint dp = s.Data.GetNearest(mouseLocation, plot.LastRender);
+                return dp;
+
+            default:
+                return Option<DataPoint>.None;
+        }
     }
 
     public static Option<DateOnly> GetNearestX(
@@ -270,13 +289,13 @@ public static class PlotExtensions
                 return Option<DateOnly>.None;
         }
     }
-    
+
     public static (double X, double Y) FindPlotCenter(this Plot plot) =>
-    (
-        plot.Axes.Bottom.Min + ((plot.Axes.Bottom.Max - plot.Axes.Bottom.Min) / 2),
-        plot.Axes.Left.Min + ((plot.Axes.Left.Max - plot.Axes.Left.Min) / 2)
-    );
-    
+        (
+            plot.Axes.Bottom.Min + ((plot.Axes.Bottom.Max - plot.Axes.Bottom.Min) / 2),
+            plot.Axes.Left.Min + ((plot.Axes.Left.Max - plot.Axes.Left.Min) / 2)
+        );
+
     public static void AlignHighlightText(
         this Text highlightText,
         Coordinates mouseLocation,
@@ -287,7 +306,7 @@ public static class PlotExtensions
     {
         if (mouseLocation.Y <= midY)
         {
-            highlightText.Alignment = Alignment.LowerLeft;
+            highlightText.LabelAlignment = Alignment.LowerLeft;
             highlightText.OffsetY = -offset;
 
             if (mouseLocation.X <= midX)

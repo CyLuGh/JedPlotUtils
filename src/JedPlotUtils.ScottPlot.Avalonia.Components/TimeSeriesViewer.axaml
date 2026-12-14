@@ -8,6 +8,7 @@
   xmlns:models="clr-namespace:JedPlotUtils.Models;assembly=JedPlotUtils"
   xmlns:converters="clr-namespace:JedPlotUtils.Avalonia.Components.Converters;assembly=JedPlotUtils.Avalonia.Components"
   xmlns:viewModels="clr-namespace:JedPlotUtils.ScottPlot.ViewModels;assembly=JedPlotUtils.ScottPlot"
+  xmlns:components="clr-namespace:JedPlotUtils.ScottPlot.Avalonia.Components"
   mc:Ignorable="d"
   d:DesignWidth="800"
   d:DesignHeight="450"
@@ -350,23 +351,11 @@
             </ContextMenu>
           </scottplot:AvaPlot.ContextMenu>
         </scottplot:AvaPlot>
-        <!-- <lvc:CartesianChart -->
-        <!--   DrawMarginFrame="{Binding Palette, Converter={StaticResource ColorConverter}}" -->
-        <!--   FindingStrategy="CompareAll" -->
-        <!--   IsVisible="{Binding DisplayMode, Converter={StaticResource DisplayModeVisibilityConverter}, ConverterParameter=Chart}" -->
-        <!--   Series="{Binding Path=AllSeries}" -->
-        <!--   XAxes="{Binding XAxes}" -->
-        <!--   YAxes="{Binding YAxes}" -->
-        <!--   x:Name="CartesianChart" -->
-        <!-- > -->
-        <!--   <lvc:CartesianChart.ContextMenu> -->
-
-        <!--   </lvc:CartesianChart.ContextMenu> -->
-        <!-- </lvc:CartesianChart> -->
 
         <hgrid:Grid
           IsVisible="{Binding DisplayMode, Converter={StaticResource DisplayModeVisibilityConverter}, ConverterParameter=Grid}"
           StatusMessage="No data"
+          DefaultHeaderWidth="{Binding RowHeaderWidth, RelativeSource={RelativeSource AncestorType=components:TimeSeriesViewer}}"
           x:Name="HierarchyGrid"
         />
 

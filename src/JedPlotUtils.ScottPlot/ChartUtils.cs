@@ -80,26 +80,11 @@ internal static class ChartUtils
             ? LinePattern.Solid
             : LinePattern.Dotted;
 
-    // {
-    //     return selection.IsEmpty || selection.Contains(tsi.Identifier)
-    //         ? new SolidColorPaint(palette.GetColor(tsi).Convert(), thickness)
-    //         : new SolidColorPaint(palette.GetColor(tsi).Convert(), thickness)
-    //         {
-    //             PathEffect = new DashEffect([3, 2]),
-    //         };
-    // }
-
     private static Color GetGeometryStroke(
         TimeSeriesInfo tsi,
         LanguageExt.HashSet<Identifier> selection,
         JedPlotUtils.Palette.IPalette palette
     ) => palette.GetColor(tsi).Convert();
-
-    // {
-    //     return selection.IsEmpty || selection.Contains(tsi.Identifier)
-    //         ? new SolidColorPaint(palette.GetColor(tsi).Convert(), thickness)
-    //         : new SolidColorPaint(SKColors.Transparent, thickness);
-    // }
 
     private static Color GetGeometryFill(
         TimeSeriesInfo tsi,
@@ -148,7 +133,7 @@ internal static class ChartUtils
     }
 
     private static float GetGeometrySize(TimeSeriesInfo tsi) =>
-        2f
+        1.5f
         * tsi.Level switch
         {
             Level.Primary => tsi.ChartType == SeriesChartType.Area ? 1f : 4f,
