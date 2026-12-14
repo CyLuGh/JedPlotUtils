@@ -271,49 +271,48 @@ public partial class TimeSeriesViewer : ATimeSeriesViewer<TimeSeriesViewerViewMo
                 if (properties.IsRightButtonPressed)
                 {
                     view.Chart.ContextMenu?.Open();
-                    args.Handled = true;
-                    return;
-                }
 
-                if (properties.IsLeftButtonPressed)
-                {
-                    /* Only update selection from left click (except when selection is empty) and if selection mode allows it */
                     if (
                         viewModel.SeriesSelectionMode == SelectionMode.None
-                        || (!args.Properties.IsLeftButtonPressed && !viewModel.Selection.IsEmpty)
+                        || !viewModel.SelectedSeries.IsEmpty
                     )
+                    {
                         return;
-
-                    var position = args.GetPosition(view.Chart);
-                    Pixel mousePixel = new(position.X, position.Y);
-                    Coordinates mouseLocation = view.Chart.Plot.GetCoordinates(mousePixel);
-
-                    var nearestSeries = view.Chart.Plot.FindNearestSeries(
-                        mouseLocation,
-                        viewModel.Series
-                    );
-
-                    nearestSeries.IfNone(() =>
-                    {
-                        viewModel.Selection = LanguageExt.HashSet<Identifier>.Empty;
-                    });
-
-                    nearestSeries.IfSome(ns =>
-                    {
-                        viewModel.Selection = viewModel.SeriesSelectionMode switch
-                        {
-                            SelectionMode.Single => viewModel.Selection.Clear().Add(ns),
-                            SelectionMode.Multiple => viewModel.Selection.TryAdd(ns),
-                            _ => viewModel.Selection,
-                        };
-
-                        if (!viewModel.Selection.IsEmpty)
-                        {
-                            _dragPointerPressedEventArgs = args;
-                            _dragStarted = false;
-                        }
-                    });
+                    }
                 }
+
+                if (viewModel.SeriesSelectionMode == SelectionMode.None)
+                    return;
+
+                var position = args.GetPosition(view.Chart);
+                Pixel mousePixel = new(position.X, position.Y);
+                Coordinates mouseLocation = view.Chart.Plot.GetCoordinates(mousePixel);
+
+                var nearestSeries = view.Chart.Plot.FindNearestSeries(
+                    mouseLocation,
+                    viewModel.Series
+                );
+
+                nearestSeries.IfNone(() =>
+                {
+                    viewModel.Selection = LanguageExt.HashSet<Identifier>.Empty;
+                });
+
+                nearestSeries.IfSome(ns =>
+                {
+                    viewModel.Selection = viewModel.SeriesSelectionMode switch
+                    {
+                        SelectionMode.Single => viewModel.Selection.Clear().Add(ns),
+                        SelectionMode.Multiple => viewModel.Selection.TryAdd(ns),
+                        _ => viewModel.Selection,
+                    };
+
+                    if (!viewModel.Selection.IsEmpty)
+                    {
+                        _dragPointerPressedEventArgs = args;
+                        _dragStarted = false;
+                    }
+                });
             })
             .DisposeWith(disposables);
 
