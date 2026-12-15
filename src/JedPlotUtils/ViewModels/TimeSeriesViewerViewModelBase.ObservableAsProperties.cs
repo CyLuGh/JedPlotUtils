@@ -1,3 +1,4 @@
+using System.Globalization;
 using JDPlus.WS.Client;
 using JedPlotUtils.Models;
 using JedPlotUtils.Palette;
@@ -83,16 +84,6 @@ public partial class TimeSeriesViewerViewModelBase
             .ToProperty(this, x => x.RemoteServerAddress);
     }
 
-    internal ReactiveCommand<DisplayMode, DisplayMode> ChangeDisplayModeCommand { get; } =
-        ReactiveCommand.Create<DisplayMode, DisplayMode>(dm => dm);
-    internal ReactiveCommand<bool, bool> ChangeThousandsSeparatorCommand { get; } =
-        ReactiveCommand.Create<bool, bool>(b => b);
-    internal ReactiveCommand<byte, byte> ChangeDecimalsCommand { get; } =
-        ReactiveCommand.Create<byte, byte>(x => x);
-
-    internal ReactiveCommand<LegendDisplay, LegendDisplay> ChangeLegendDisplayCommand { get; } =
-        ReactiveCommand.Create<LegendDisplay, LegendDisplay>(x => x);
-
     private void HandleSettingsObservableAsProperties(
         IObservable<TimeSeriesViewerSettings> settingsChange,
         MultipleDisposable disposables
@@ -110,11 +101,10 @@ public partial class TimeSeriesViewerViewModelBase
 
         _displayModeHelper = settingsChange
             .Map(x => x.DisplayMode)
-            .Merge(ChangeDisplayModeCommand)
             .ToProperty(
                 this,
                 x => x.DisplayMode,
-                initialValue: DisplayMode.BothHorizontal,
+                initialValue: DisplayMode.None,
                 scheduler: RxSchedulers.MainThreadScheduler
             )
             .DisposeWith(disposables);
@@ -132,7 +122,9 @@ public partial class TimeSeriesViewerViewModelBase
         _dateFormatterHelper = settingsChange
             .Map(settings =>
                 !string.IsNullOrWhiteSpace(settings.DateFormat)
-                    ? Option<Func<DateOnly, string>>.Some(d => d.ToString(settings.DateFormat))
+                    ? Option<Func<DateOnly, string>>.Some(d =>
+                        d.ToString(settings.DateFormat, CultureInfo.InvariantCulture)
+                    )
                     : Option<Func<DateOnly, string>>.None
             )
             .ToProperty(this, x => x.DateFormatter, scheduler: RxSchedulers.MainThreadScheduler)
@@ -140,13 +132,11 @@ public partial class TimeSeriesViewerViewModelBase
 
         _hasThousandsSeparatorHelper = settingsChange
             .Map(s => s.HasThousandsSeparators)
-            .Merge(ChangeThousandsSeparatorCommand)
             .ToProperty(this, x => x.HasThousandsSeparator)
             .DisposeWith(disposables);
 
         _decimalsHelper = settingsChange
             .Map(s => s.Decimals)
-            .Merge(ChangeDecimalsCommand)
             .ToProperty(this, x => x.Decimals)
             .DisposeWith(disposables);
 
@@ -241,7 +231,6 @@ public partial class TimeSeriesViewerViewModelBase
 
         _legendHelper = settingsChange
             .Map(x => x.Legend)
-            .Merge(ChangeLegendDisplayCommand)
             .ToProperty(
                 this,
                 x => x.Legend,

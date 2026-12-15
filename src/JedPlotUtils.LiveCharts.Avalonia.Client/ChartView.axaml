@@ -12,6 +12,6 @@
   xmlns:components="clr-namespace:JedPlotUtils.LiveCharts.Avalonia.Components;assembly=JedPlotUtils.LiveCharts.Avalonia.Components"
 >
   <husk:Card Background="White" Margin="5" Padding="10">
-    <components:TimeSeriesViewer x:Name="Viewer" />
+    <components:TimeSeriesViewer x:Name="Viewer" DisplayMode="BothVertical" />
   </husk:Card>
 </UserControl>

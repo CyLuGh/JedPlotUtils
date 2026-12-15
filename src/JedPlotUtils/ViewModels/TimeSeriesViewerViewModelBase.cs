@@ -258,6 +258,21 @@ public abstract partial class TimeSeriesViewerViewModelBase : BaseViewModel
             .Publish()
             .RefCount();
 
+        Signal
+            .Return(TimeSeriesViewerConfigurationViewModel.Load())
+            .SubscribePrimitives(os =>
+            {
+                os.IfSome(settings =>
+                {
+#if DEBUG
+                    Console.WriteLine("Restore settings");
+#endif
+                    Configuration = settings;
+                });
+            });
+
+        HierarchyGridViewModel.Theme = new LightGridTheme();
+
         this.WhenActivated(disposables =>
         {
             HierarchyGridViewModel
@@ -291,10 +306,9 @@ public abstract partial class TimeSeriesViewerViewModelBase : BaseViewModel
 
             HandleStatusBarVisibility(disposables);
 
-            Signal
-                .Return(Configuration.Match(c => c, TimeSeriesViewerConfigurationViewModel.Load()))
-                .DistinctUntilChanged() // Make sure we only update the settings when they change
-                .ObserveOn(RxSchedulers.MainThreadScheduler)
+            this.WhenAnyValue(x => x.Configuration)
+                .Throttle(TimeSpan.FromMilliseconds(200))
+                .DistinctUntilChanged()
                 .Subscribe(settings =>
                 {
                     if (!HasConnection)
@@ -307,9 +321,6 @@ public abstract partial class TimeSeriesViewerViewModelBase : BaseViewModel
                                     .InvokeCommand(GetConnectionCommand);
                         });
                     }
-
-                    Configuration = settings.Match(o => o, () => TimeSeriesViewerSettings.Default);
-                    HierarchyGridViewModel.Theme = new LightGridTheme();
                 })
                 .DisposeWith(disposables);
 
@@ -377,9 +388,13 @@ public abstract partial class TimeSeriesViewerViewModelBase : BaseViewModel
 
             this.WhenAnyValue(x => x.DisplayMode, x => x.SwitchPositions, x => x.IsInitialized)
                 .Where(t => t.Property1 != DisplayMode.None && t.Property3)
+                .Throttle(TimeSpan.FromMilliseconds(100))
                 .Select(t =>
                 {
                     var (mode, switchPos, _) = t;
+#if DEBUG
+                    Console.WriteLine(t);
+#endif
                     return AdaptLayoutCommand.Execute((mode, switchPos));
                 })
                 .SwitchTo()
@@ -552,6 +567,27 @@ public abstract partial class TimeSeriesViewerViewModelBase : BaseViewModel
         Option<TimeSeriesViewerSettings>
     > ShowSettingsInteraction { get; } = new(RxSchedulers.MainThreadScheduler);
 
+    internal TimeSeriesViewerSettings GetSettings() =>
+        new()
+        {
+            SeriesSelectionMode = SeriesSelectionMode,
+            WebServiceAddress = TimeSeriesViewerSettings.DefaultWebServiceAddress,
+            DisplayMode = DisplayMode,
+            Palette = Palette.Name,
+            DateFormat = "yyyy-MM",
+            Decimals = 0,
+            HasThousandsSeparators = false,
+            ShowStatusBar = this.ShowStatusBar,
+            SwitchGridAndChart = this.SwitchPositions,
+            AutoScrollGrid = this.AutoScrollGrid,
+            AutoConnect = this.AutoConnect,
+            ColorAO = ColorAO,
+            ColorTC = ColorTC,
+            ColorLS = ColorLS,
+            ColorSO = ColorSO,
+            Legend = Legend,
+        };
+
     private ReactiveCommand<
         Option<TimeSeriesViewerSettings>,
         RxVoid
@@ -564,29 +600,7 @@ public abstract partial class TimeSeriesViewerViewModelBase : BaseViewModel
         var cmd = ReactiveCommand.CreateFromTask(
             async (Option<TimeSeriesViewerSettings> o) =>
             {
-                var settings = o.Match(
-                    s => s,
-                    () =>
-                        new()
-                        {
-                            SeriesSelectionMode = SeriesSelectionMode,
-                            WebServiceAddress = TimeSeriesViewerSettings.DefaultWebServiceAddress,
-                            DisplayMode = DisplayMode,
-                            Palette = Palette.Name,
-                            DateFormat = "yyyy-MM",
-                            Decimals = 0,
-                            HasThousandsSeparators = false,
-                            ShowStatusBar = this.ShowStatusBar,
-                            SwitchGridAndChart = this.SwitchPositions,
-                            AutoScrollGrid = this.AutoScrollGrid,
-                            AutoConnect = this.AutoConnect,
-                            ColorAO = ColorAO,
-                            ColorTC = ColorTC,
-                            ColorLS = ColorLS,
-                            ColorSO = ColorSO,
-                            Legend = Legend,
-                        }
-                );
+                var settings = o.Match(s => s, GetSettings);
                 var config = await ShowSettingsInteraction.Handle(
                     (settings, EnableDemetra, Restricted)
                 );

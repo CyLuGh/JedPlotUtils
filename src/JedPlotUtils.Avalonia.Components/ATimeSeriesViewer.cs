@@ -8,7 +8,6 @@ using LanguageExt;
 using ReactiveUI.Avalonia;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Disposables;
-using ReactiveUI.Primitives.Signals;
 
 namespace JedPlotUtils.Avalonia.Components;
 
@@ -28,6 +27,8 @@ public abstract class ATimeSeriesViewer<T> : ReactiveUserControl<T>
     protected abstract ContentControl GetInfo();
     protected abstract Border GetBorder();
 
+    protected bool _isLoaded;
+
     protected void RegisterInteractions(T viewModel, MultipleDisposable disposables)
     {
         viewModel
@@ -43,7 +44,7 @@ public abstract class ATimeSeriesViewer<T> : ReactiveUserControl<T>
                     viewModel,
                     new TimeSeriesViewerConfigurationView() { ViewModel = cvm },
                     700,
-                    400
+                    420
                 );
                 var res = await cvm.Result;
                 ctx.SetOutput(res);
@@ -220,7 +221,6 @@ public abstract class ATimeSeriesViewer<T> : ReactiveUserControl<T>
                 /* File format */
                 if (await data?.TryGetFilesAsync()! is { } files)
                 {
-                    // TODO: check csv, check xlsx, check OpenOffice
                     await ParseIStorageItems(files, viewModel);
                 }
 
@@ -231,17 +231,26 @@ public abstract class ATimeSeriesViewer<T> : ReactiveUserControl<T>
 
     protected static void ApplyStyledProperties(ATimeSeriesViewer<T> view, T viewModel)
     {
+        viewModel.Configuration = viewModel.Configuration.Match(
+            s => s,
+            () =>
+                TimeSeriesViewerSettings.Default with
+                {
+                    DisplayMode = view.DisplayMode,
+                    HasThousandsSeparators = view.HasThousandsSeparator,
+                    Decimals = view.Decimals,
+                    Legend = view.LegendDisplay,
+                }
+        );
+
+        if (view._isLoaded)
+            return;
+
         viewModel.EnableDemetra = view.EnableDemetra;
         viewModel.ShowStatusBar = view.ShowStatusBar;
         viewModel.Restricted = view.Restricted;
-        Signal.Return(view.DisplayMode).InvokeCommand(viewModel, x => x.ChangeDisplayModeCommand);
-        Signal
-            .Return(view.HasThousandsSeparator)
-            .InvokeCommand(viewModel, x => x.ChangeThousandsSeparatorCommand);
-        Signal.Return(view.Decimals).InvokeCommand(viewModel, x => x.ChangeDecimalsCommand);
-        Signal
-            .Return(view.LegendDisplay)
-            .InvokeCommand(viewModel, x => x.ChangeLegendDisplayCommand);
+
+        view._isLoaded = true;
     }
 
     protected async Task OpenDialogAnimation(
