@@ -708,7 +708,7 @@ public abstract partial class TimeSeriesViewerViewModelBase : BaseViewModel
 
         cmd.ThrownExceptions.OfType<RpcException>()
             .Where(rpc => rpc.StatusCode == StatusCode.Cancelled)
-            .Map(ex => new Message(
+            .Map(_ => new Message(
                 "Failed connection",
                 "Connection attempt has timed out! Another service may be running at that address."
             ))
@@ -716,7 +716,7 @@ public abstract partial class TimeSeriesViewerViewModelBase : BaseViewModel
 
         cmd.ThrownExceptions.OfType<RpcException>()
             .Where(rpc => rpc.StatusCode == StatusCode.Unavailable)
-            .Map(ex => new Message("Failed connection", "No server is listening."))
+            .Map(_ => new Message("Failed connection", "No server is listening."))
             .InvokeCommand(Inform);
 
         _isConnectingHelper = cmd.IsExecuting.ToProperty(
@@ -865,7 +865,7 @@ public abstract partial class TimeSeriesViewerViewModelBase : BaseViewModel
                 this.WhenAnyValue(x => x.NumberFormat)
                     .Select<string?, Func<double, string>>(f =>
                         !string.IsNullOrWhiteSpace(f)
-                            ? d => d.ToString(f)
+                            ? d => d.ToString(f, CultureInfo.InvariantCulture)
                             : d => d.ToString(CultureInfo.InvariantCulture)
                     ),
                 this.WhenAnyValue(x => x.OutliersHighlight)

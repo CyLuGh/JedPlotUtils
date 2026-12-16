@@ -13,6 +13,7 @@ using ReactiveUI.Primitives.Disposables;
 using ReactiveUI.Primitives.Extensions;
 using ReactiveUI.Primitives.ObservableEvents;
 using ScottPlot;
+using ScottPlot.Panels;
 using ScottPlot.Plottables;
 using AV = Avalonia;
 using Color = JedPlotUtils.Palette.Color;
@@ -149,6 +150,7 @@ public partial class TimeSeriesViewer : ATimeSeriesViewer<TimeSeriesViewerViewMo
 
     private Option<PointerPressedEventArgs> _dragPointerPressedEventArgs;
     private bool _dragStarted;
+    private LegendPanel? _legendPanel;
 
     private void PopulateFromViewModel(
         TimeSeriesViewer view,
@@ -161,6 +163,35 @@ public partial class TimeSeriesViewer : ATimeSeriesViewer<TimeSeriesViewerViewMo
         ApplyStyledProperties(view, viewModel);
         RegisterInteractions(viewModel, disposables);
 
+        viewModel
+            .AdaptLegendInteraction.RegisterHandler(ctx =>
+            {
+                var ld = ctx.Input;
+                if (_legendPanel is not null)
+                    view.Chart.Plot.Axes.Remove(_legendPanel);
+
+                switch (ld)
+                {
+                    case LegendDisplay.Bottom:
+                        _legendPanel = view.Chart.Plot.ShowLegend(Edge.Bottom);
+                        break;
+
+                    case LegendDisplay.Right:
+                        _legendPanel = view.Chart.Plot.ShowLegend(Edge.Right);
+                        break;
+
+                    case LegendDisplay.Left:
+                        _legendPanel = view.Chart.Plot.ShowLegend(Edge.Left);
+                        break;
+
+                    case LegendDisplay.Top:
+                        _legendPanel = view.Chart.Plot.ShowLegend(Edge.Top);
+                        break;
+                }
+
+                ctx.SetOutput(RxVoid.Default);
+            })
+            .DisposeWith(disposables);
         viewModel
             .RefreshChartInteraction.RegisterHandler(ctx =>
             {

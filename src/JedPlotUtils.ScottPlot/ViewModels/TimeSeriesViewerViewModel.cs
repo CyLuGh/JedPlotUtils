@@ -24,6 +24,7 @@ public partial class TimeSeriesViewerViewModel
             RefreshChartInteraction.Handle(RxVoid.Default)
         );
         DrawChartCommand = CreateCommandDrawChart();
+        AdaptLegendCommand = CreateCommandAdaptLegend();
 
         this.WhenActivated(disposables =>
         {
@@ -83,4 +84,23 @@ public partial class TimeSeriesViewerViewModel
 
     public RxCommand RefreshChartCommand { get; }
     public RxInteraction RefreshChartInteraction { get; } = new(RxSchedulers.MainThreadScheduler);
+
+    public ReactiveCommand<LegendDisplay, RxVoid> AdaptLegendCommand { get; }
+    public Interaction<LegendDisplay, RxVoid> AdaptLegendInteraction { get; } =
+        new(RxSchedulers.MainThreadScheduler);
+
+    private ReactiveCommand<LegendDisplay, RxVoid> CreateCommandAdaptLegend()
+    {
+        AdaptLegendInteraction.RegisterHandler(ctx => ctx.SetOutput(RxVoid.Default));
+
+        var cmd = ReactiveCommand.CreateFromTask(
+            (LegendDisplay ld) => AdaptLegendInteraction.Handle(ld)
+        );
+
+        this.WhenAnyValue(x => x.Legend).InvokeCommand(cmd);
+
+        cmd.InvokeCommand(RefreshChartCommand);
+
+        return cmd;
+    }
 }

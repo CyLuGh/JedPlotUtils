@@ -33,6 +33,7 @@ public static class PlotExtensions
     )
     {
         plot.Clear();
+        plot.HideLegend();
 
         var lines = plot.DrawLineSeries(
             series.Values.Where(x => x.ChartType == SeriesChartType.Line).ToSeq(),
@@ -109,6 +110,7 @@ public static class PlotExtensions
                     cs.FillYColor = di.Fill ?? Colors.Transparent;
                 }
 
+                cs.LegendText = tsi.Label;
                 return (tsi.Identifier, new ChartSeries(cs));
             })
             .Strict();
@@ -130,6 +132,7 @@ public static class PlotExtensions
                 cs.Color = di.Stroke;
                 cs.MarkerShape = MarkerShape.FilledCircle;
                 cs.MarkerStyle.Size = di.GeometrySize;
+                cs.LegendText = tsi.Label;
 
                 return (tsi.Identifier, new ChartSeries(cs));
             })
@@ -157,6 +160,7 @@ public static class PlotExtensions
                 var cs = plot.Add.FillY(bottom, top);
                 cs.FillColor = di.Fill ?? Colors.Transparent;
                 cs.LineWidth = 0;
+                cs.LegendText = tsi.Label;
 
                 return (tsi.Identifier, new ChartSeries(cs));
             })
@@ -200,6 +204,7 @@ public static class PlotExtensions
                     });
 
                     var barPlot = plot.Add.Bars(bars.ToArray());
+                    barPlot.LegendText = tsi.Label;
 
                     return (tsi.Identifier, new ChartSeries(barPlot));
                 }

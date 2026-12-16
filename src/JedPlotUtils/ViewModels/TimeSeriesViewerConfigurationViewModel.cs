@@ -127,6 +127,7 @@ public partial class TimeSeriesViewerConfigurationViewModel : BaseViewModel
         ColorLS = settings.ColorLS;
         ColorSO = settings.ColorSO;
         ColorTC = settings.ColorTC;
+        Legend = settings.Legend;
     }
 
     private RxCommand CreateCommandCancel() =>
