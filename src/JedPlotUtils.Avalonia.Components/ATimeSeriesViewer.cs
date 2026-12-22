@@ -22,6 +22,7 @@ public abstract class ATimeSeriesViewer<T> : ReactiveUserControl<T>
     public abstract bool HasThousandsSeparator { get; set; }
     public abstract byte Decimals { get; set; }
     public abstract LegendDisplay LegendDisplay { get; set; }
+    public abstract string DateFormat { get; set; }
 
     protected abstract ContentControl GetDialog();
     protected abstract ContentControl GetInfo();
@@ -195,10 +196,10 @@ public abstract class ATimeSeriesViewer<T> : ReactiveUserControl<T>
 
                 using var data = await clipboard.TryGetDataAsync().ConfigureAwait(false);
 
-                var bytes = await data?.TryGetValueAsync(
-                    DataFormat.CreateBytesApplicationFormat("jedplot.timeseries")
-                )!
-                    ?? [];
+                var bytes =
+                    await data?.TryGetValueAsync(
+                        DataFormat.CreateBytesApplicationFormat("jedplot.timeseries")
+                    )! ?? [];
 
                 if (bytes.Length > 0)
                 {
@@ -240,6 +241,7 @@ public abstract class ATimeSeriesViewer<T> : ReactiveUserControl<T>
                     HasThousandsSeparators = view.HasThousandsSeparator,
                     Decimals = view.Decimals,
                     Legend = view.LegendDisplay,
+                    DateFormat = view.DateFormat,
                 }
         );
 

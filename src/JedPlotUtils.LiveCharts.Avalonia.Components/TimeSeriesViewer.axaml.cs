@@ -1,12 +1,10 @@
 using System.Globalization;
 using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Layout;
 using Avalonia.Platform.Storage;
 using JedPlotUtils.Avalonia.Components;
 using JedPlotUtils.LiveCharts.ViewModels;
 using JedPlotUtils.Models;
-using JedPlotUtils.ViewModels;
 using LanguageExt;
 using LiveChartsCore.Defaults;
 using LiveChartsCore.Drawing;
@@ -15,14 +13,12 @@ using LiveChartsCore.Kernel.Events;
 using LiveChartsCore.Kernel.Sketches;
 using LiveChartsCore.SkiaSharpView.Avalonia;
 using ReactiveUI;
-using ReactiveUI.Avalonia;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Disposables;
 using ReactiveUI.Primitives.Extensions;
 using ReactiveUI.Primitives.ObservableEvents;
 using ReactiveUI.Primitives.Signals;
 using AV = Avalonia;
-using Orientation = Avalonia.Layout.Orientation;
 using SelectionMode = JedPlotUtils.Models.SelectionMode;
 
 namespace JedPlotUtils.LiveCharts.Avalonia.Components;
@@ -122,6 +118,18 @@ public partial class TimeSeriesViewer : ATimeSeriesViewer<TimeSeriesViewerViewMo
     {
         get => GetValue(LegendDisplayProperty);
         set => SetValue(LegendDisplayProperty, value);
+    }
+
+    public static readonly AV.StyledProperty<string> DateFormatProperty =
+        AV.AvaloniaProperty.Register<TimeSeriesViewer, string>(
+            nameof(DateFormat),
+            defaultValue: "yyyy-MM"
+        );
+
+    public override string DateFormat
+    {
+        get => GetValue(DateFormatProperty);
+        set => SetValue(DateFormatProperty, value);
     }
 
     protected override ContentControl GetDialog() => DialogContent;

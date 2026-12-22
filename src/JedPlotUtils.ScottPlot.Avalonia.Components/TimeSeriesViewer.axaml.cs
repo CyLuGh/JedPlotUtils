@@ -123,6 +123,18 @@ public partial class TimeSeriesViewer : ATimeSeriesViewer<TimeSeriesViewerViewMo
         set => SetValue(LegendDisplayProperty, value);
     }
 
+    public static readonly AV.StyledProperty<string> DateFormatProperty =
+        AV.AvaloniaProperty.Register<TimeSeriesViewer, string>(
+            nameof(DateFormat),
+            defaultValue: "yyyy-MM"
+        );
+
+    public override string DateFormat
+    {
+        get => GetValue(DateFormatProperty);
+        set => SetValue(DateFormatProperty, value);
+    }
+
     protected override ContentControl GetDialog() => DialogContent;
 
     protected override ContentControl GetInfo() => InfoContent;
