@@ -23,6 +23,7 @@ public abstract class ATimeSeriesViewer<T> : ReactiveUserControl<T>
     public abstract byte Decimals { get; set; }
     public abstract LegendDisplay LegendDisplay { get; set; }
     public abstract string DateFormat { get; set; }
+    public abstract string? Palette { get; set; }
 
     protected abstract ContentControl GetDialog();
     protected abstract ContentControl GetInfo();
@@ -242,6 +243,7 @@ public abstract class ATimeSeriesViewer<T> : ReactiveUserControl<T>
                     Decimals = view.Decimals,
                     Legend = view.LegendDisplay,
                     DateFormat = view.DateFormat,
+                    Palette = view.Palette,
                 }
         );
 

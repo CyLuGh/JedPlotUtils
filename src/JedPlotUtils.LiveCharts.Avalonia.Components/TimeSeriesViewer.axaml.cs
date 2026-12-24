@@ -132,6 +132,18 @@ public partial class TimeSeriesViewer : ATimeSeriesViewer<TimeSeriesViewerViewMo
         set => SetValue(DateFormatProperty, value);
     }
 
+    public static readonly AV.StyledProperty<string?> PaletteProperty =
+        AV.AvaloniaProperty.Register<TimeSeriesViewer, string?>(
+            nameof(Palette),
+            defaultValue: "Tango"
+        );
+
+    public override string? Palette
+    {
+        get => GetValue(PaletteProperty);
+        set => SetValue(PaletteProperty, value);
+    }
+
     protected override ContentControl GetDialog() => DialogContent;
 
     protected override ContentControl GetInfo() => InfoContent;
